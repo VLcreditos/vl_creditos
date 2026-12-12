@@ -262,7 +262,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pink);border-col
           </div>
           <div class="field">
             <label for="fCep">CEP (opcional, ajuda a achar)</label>
-            <input type="text" id="fCep" placeholder="08500-000" inputmode="numeric" autocomplete="postal-code">
+            <input type="text" id="fCep" placeholder="Ex.: 08500-000" inputmode="numeric" autocomplete="postal-code">
           </div>
         </div>
         <div class="field">
@@ -598,8 +598,8 @@ document.getElementById('payChips').addEventListener('click',function(e){
 
 /* ---- delivery distance ----
    Busca o endereço na região (Poá, Ferraz e vizinhas) mesmo se o cliente
-   digitar só rua e número, com grafia aproximada (ex.: "Rua Suzana Arlow"
-   encontra a Av. Susana Arlow em Ferraz de Vasconcelos).
+   digitar só rua e número, com grafia aproximada (uma letra trocada no
+   nome da rua ainda encontra o endereço certo).
    Ordem: CEP -> busca por rua (Photon/OSM) -> bairro conhecido (offline)
    -> km manual como último recurso. Rota por rua (OSRM); se falhar,
    linha reta x 1,35 como reserva automática. */
@@ -629,7 +629,7 @@ function streetTokens(rua){
   var stop={rua:1,avenida:1,av:1,estrada:1,travessa:1,alameda:1,praca:1,de:1,da:1,do:1,das:1,dos:1,e:1};
   return normTxt(rua).split(' ').filter(function(t){return t.length>=3 && !stop[t];});
 }
-function lev1(a,b){ /* distância de edição <= 1 (suzana ~ susana) */
+function lev1(a,b){ /* distância de edição <= 1 (grafia aproximada) */
   if(Math.abs(a.length-b.length)>1) return false;
   var i=0,j=0,diff=0;
   while(i<a.length && j<b.length){
