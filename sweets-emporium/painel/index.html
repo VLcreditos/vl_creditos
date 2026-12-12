@@ -68,6 +68,8 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
 .sum-card .val{font-size:clamp(18px,5.4vw,26px);font-weight:900;margin-top:4px;letter-spacing:-.4px;white-space:nowrap}
 .sum-card .cnt{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:2px}
 .sum-card.hero .cnt{color:#ffd3e8}
+.sum-card .note{font-size:11px;font-weight:800;color:var(--muted2);margin-top:3px;line-height:1.25}
+.sum-card.hero .note{color:#ffd3e8;opacity:.92}
 .sum-card.warn .val{color:var(--amber)}
 
 .search-row{display:flex;gap:10px}
@@ -242,8 +244,8 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
   </header>
 
   <div class="summary">
-    <div class="sum-card hero"><div class="lbl">Vendas de hoje</div><div class="val" id="sumToday">R$ 0,00</div><div class="cnt" id="cntToday">0 pedidos</div></div>
-    <div class="sum-card"><div class="lbl">Vendas do mês</div><div class="val" id="sumMonth">R$ 0,00</div><div class="cnt" id="cntMonth">0 pedidos</div></div>
+    <div class="sum-card hero"><div class="lbl">Vendas de hoje</div><div class="val" id="sumToday">R$ 0,00</div><div class="cnt" id="cntToday">0 pedidos</div><div class="note">✓ pagamento confirmado</div></div>
+    <div class="sum-card"><div class="lbl">Vendas do mês</div><div class="val" id="sumMonth">R$ 0,00</div><div class="cnt" id="cntMonth">0 pedidos</div><div class="note">✓ pagamento confirmado</div></div>
     <div class="sum-card warn"><div class="lbl">Aguardando pgto.</div><div class="val" id="sumWait">R$ 0,00</div><div class="cnt" id="cntWait">0 pedidos</div></div>
   </div>
 
@@ -815,7 +817,11 @@ function renderSummary(){
   var now = new Date(), tV=0,tC=0,mV=0,mC=0,wV=0,wC=0;
   orders.forEach(function(o){
     var d = new Date(o.createdAt);
-    if (o.status !== "cancelado"){
+    /* venda só conta depois da confirmação do pagamento:
+       em preparo, saiu para entrega ou concluído.
+       Aguardando pagamento e cancelado ficam fora das vendas. */
+    var pagamentoConfirmado = o.status === "preparo" || o.status === "entrega" || o.status === "concluido";
+    if (pagamentoConfirmado){
       if (sameDay(d, now)){ tV += o.total; tC++; }
       if (d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth()){ mV += o.total; mC++; }
     }
