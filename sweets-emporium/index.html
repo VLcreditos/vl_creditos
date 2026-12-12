@@ -914,6 +914,39 @@ document.getElementById('sendBtn').addEventListener('click',function(){
   lines.push(pay==='pix'
     ? '📎 Se pagou no Pix, envie o comprovante aqui. Obrigado! 😊'
     : 'Obrigado! 😊');
+  /* Ligação com o painel da loja: envia o pedido para o banco de dados
+     (Firebase) antes de abrir o WhatsApp. É fire-and-forget: se falhar,
+     o cliente não vê erro e o WhatsApp abre normalmente. */
+  try{
+    var itensTexto=cart.map(function(l){
+      var extras=l.detail.split(' · ').slice(1).join(' · ');
+      var linha=l.qty+'x '+l.name+' — '+brl(l.unit*l.qty);
+      if(extras) linha+=' ('+extras+')';
+      if(l.obs) linha+=' (Obs.: '+l.obs+')';
+      return linha;
+    }).join('\n');
+    var pedido={
+      cliente:nome,
+      telefone:'',
+      itens:itensTexto,
+      subtotal:Math.round(subtotal()*100)/100,
+      entrega:delivery.mode==='entrega'?Math.round(delivery.fee*100)/100:0,
+      km:delivery.mode==='entrega'&&delivery.km!=null?Math.round(delivery.km*100)/100:0,
+      total:Math.round(total()*100)/100,
+      pagamento:pay,
+      endereco:delivery.mode==='entrega'?addr:'Retirada na loja',
+      observacoes:obs||'',
+      status:'aguardando_pagamento',
+      criadoEm:Date.now(),
+      origem:'cardapio'
+    };
+    fetch('https://vl-creditos-paineis-default-rtdb.firebaseio.com/lojas/sweets-emporium/pedidos.json',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(pedido),
+      keepalive:true
+    }).catch(function(){});
+  }catch(e){}
   var url='https://wa.me/'+WHATS+'?text='+encodeURIComponent(lines.join('\n'));
   window.open(url,'_blank');
 });
