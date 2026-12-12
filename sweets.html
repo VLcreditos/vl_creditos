@@ -879,30 +879,41 @@ document.getElementById('sendBtn').addEventListener('click',function(){
     if(!rua) return fail('Informe a rua da entrega.');
     if(delivery.km==null) return fail('Aguarde o cálculo da entrega ou toque em "Calcular entrega".');
     var cepTxt=document.getElementById('fCep').value.trim();
-    addr=rua+(num?', '+num:'')+(comp?' — '+comp:'')+(bairro?' — '+bairro:'')+(cidade?' — '+cidade:'')+(cepTxt?' — CEP '+cepTxt:'');
+    addr=rua+(num?', '+num:'')+(bairro?' — '+bairro:'')+(cidade?' — '+cidade:'')+(cepTxt?' — CEP '+cepTxt:'')+(comp?' ('+comp+')':'');
   }
   var troco=document.getElementById('fTroco').value.trim();
   var obs=document.getElementById('fObs').value.trim();
+  var SEP='━━━━━━━━━━━━━━━━';
   var lines=[];
-  lines.push('*NOVO PEDIDO — SWEETS EMPORIUM*');
-  lines.push('Nome: '+nome);
+  lines.push('🍔 *NOVO PEDIDO — SWEETS EMPORIUM*');
+  lines.push(SEP);
+  lines.push('👤 *Cliente:* '+nome);
   lines.push('');
+  lines.push('🛒 *Itens do pedido:*');
   cart.forEach(function(l){
-    lines.push(l.qty+'x '+l.name+' — '+brl(l.unit*l.qty));
-    lines.push('   '+l.detail);
-    if(l.obs) lines.push('   Obs.: '+l.obs);
+    lines.push('• '+l.qty+'x '+l.name+' — '+brl(l.unit*l.qty));
+    /* detail começa com a categoria (ex.: "Porções") — na mensagem
+       vai só o que importa: tamanho, adicionais e observação. */
+    var extras=l.detail.split(' · ').slice(1).join(' · ');
+    if(extras) lines.push('   ('+extras+')');
+    if(l.obs) lines.push('   (Obs.: '+l.obs+')');
   });
   lines.push('');
-  lines.push('Subtotal: '+brl(subtotal()));
+  lines.push(SEP);
+  lines.push('💰 *Subtotal:* '+brl(subtotal()));
   if(delivery.mode==='entrega'){
-    lines.push('Entrega: '+delivery.km.toFixed(1).replace('.',',')+' km × '+brl(KM_PRICE)+' = '+brl(delivery.fee));
-    lines.push('Endereço: '+addr);
+    lines.push('🛵 *Entrega:* '+delivery.km.toFixed(1).replace('.',',')+' km × '+brl(KM_PRICE)+' = '+brl(delivery.fee));
+    lines.push('📍 *Endereço:* '+addr);
   } else {
-    lines.push('Retirada na loja: '+STORE.addr);
+    lines.push('🏪 *Retirada na loja:* '+STORE.addr);
   }
-  lines.push('*Total: '+brl(total())+'*');
-  lines.push('Pagamento: '+(pay==='pix'?'Pix (chave celular '+PIX_KEY_DISPLAY+')':pay==='cartao'?'Cartão na entrega':'Dinheiro'+(troco?' — troco para R$ '+troco:'')));
-  if(obs) lines.push('Observações: '+obs);
+  if(obs) lines.push('📝 *Observações:* '+obs);
+  lines.push(SEP);
+  lines.push('✅ *TOTAL: '+brl(total())+'*');
+  lines.push('💳 *Pagamento:* '+(pay==='pix'?'Pix (chave celular '+PIX_KEY_DISPLAY+')':pay==='cartao'?'Cartão na entrega':'Dinheiro'+(troco?' — troco para R$ '+troco:'')));
+  lines.push(pay==='pix'
+    ? '📎 Se pagou no Pix, envie o comprovante aqui. Obrigado! 😊'
+    : 'Obrigado! 😊');
   var url='https://wa.me/'+WHATS+'?text='+encodeURIComponent(lines.join('\n'));
   window.open(url,'_blank');
 });
