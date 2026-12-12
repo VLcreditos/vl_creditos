@@ -162,7 +162,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pink);border-col
         <p class="tagline">Feito a mão com amor — lanches, porções e açaí</p>
         <div class="badges">
           <span class="badge"><span class="dot" id="statusDot"></span><span id="statusTxt">Verificando horário…</span></span>
-          <span class="badge">Entrega R$ 1,50 por km</span>
+          <span class="badge">Entrega R$ 1,20 por km</span>
           <span class="badge">Pix · Cartão · Dinheiro</span>
         </div>
       </div>
@@ -269,7 +269,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--pink);border-col
           <label for="fComp">Complemento (opcional)</label>
           <input type="text" id="fComp" placeholder="Apto, bloco…">
         </div>
-        <button class="calc-btn" type="button" id="calcBtn">Calcular entrega (R$ 1,50/km)</button>
+        <button class="calc-btn" type="button" id="calcBtn">Calcular entrega (R$ 1,20/km)</button>
         <p class="hint" id="calcHint">Digite a rua e o número que a entrega calcula sozinha — atendemos Poá, Ferraz de Vasconcelos e região. Saímos da Rua Brasilina, 13 — Vila Oceania, Poá.</p>
         <div class="field" id="manualKmBox" style="display:none">
           <label for="fKm">Último recurso: informe a distância em km</label>
@@ -324,7 +324,7 @@ var PIX_KEY_DISPLAY = '(11) 97635-4128';
 var PIX_NAME = 'SWEETS EMPORIUM'; /* sem acento, maiúsculas, máx. 25 */
 var PIX_CITY = 'POA';             /* sem acento, máx. 15 */
 var STORE = { lat: -23.51623, lon: -46.34840, addr: 'Rua Brasilina, 13 — Vila Oceania, Poá/SP' };
-var KM_PRICE = 1.50;
+var KM_PRICE = 1.20;
 
 var ACAI_EXTRAS = ['Morango','Banana','Ovomaltine','Confete','Chocoball','Paçoca','Granola','Leite Ninho','Uva'];
 var SECTIONS = [
@@ -787,7 +787,7 @@ function calcDelivery(force){
       document.getElementById('manualKmBox').style.display='';
     })
     .then(function(){
-      if(seq===calcSeq){ btn.disabled=false; btn.textContent='Calcular entrega (R$ 1,50/km)'; }
+      if(seq===calcSeq){ btn.disabled=false; btn.textContent='Calcular entrega (R$ 1,20/km)'; }
     });
 }
 document.getElementById('calcBtn').addEventListener('click',function(){ calcDelivery(true); });
