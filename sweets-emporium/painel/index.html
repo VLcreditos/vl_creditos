@@ -193,6 +193,15 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
 
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;background:#fff;color:#1c0a14;font-weight:900;font-size:15px;padding:14px 22px;border-radius:99px;box-shadow:0 14px 36px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 36px);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.lock-switch{margin-top:12px;color:var(--pink2);font-weight:900;font-size:14.5px;padding:10px 14px;min-height:44px}
+.btn-pink:disabled{opacity:.55}
+#connBar{background:rgba(255,176,32,.14);border:1.5px solid rgba(255,176,32,.4);color:#ffd27a;border-radius:14px;padding:12px 14px;font-weight:800;font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.new-badge{display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;margin-left:7px;vertical-align:2px;letter-spacing:.5px;animation:pulseNovo 1.1s ease-in-out infinite}
+@keyframes pulseNovo{50%{opacity:.5}}
+.spin{animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+#lastSync{margin-left:auto;color:var(--muted2);font-size:12px;font-weight:800;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.new-badge,.spin{animation:none}}
 @media(max-width:420px){.summary{gap:8px}.sum-card{padding:12px 10px}}
 </style>
 </head>
@@ -213,6 +222,7 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
     <div style="height:14px"></div>
     <button class="btn-pink" type="submit" id="lockBtn">Entrar</button>
     <div id="lockErr" role="alert"></div>
+    <button type="button" class="lock-switch" id="lockSwitch">Primeiro acesso? Criar a senha</button>
   </form>
   <div class="foot">Rua Brasilina 13, Vila Oceania — Poá/SP<br>Sex e Sáb 19h–23h · Dom 18h–21h30</div>
 </section>
@@ -226,8 +236,9 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
       <div class="addr">Rua Brasilina 13, Vila Oceania — Poá/SP</div>
       <span class="badge-open off" id="openBadge"><span class="dot"></span><span id="openText">…</span></span>
     </div>
+    <button class="icon-btn" id="btnRefresh" aria-label="Atualizar pedidos">🔄</button>
     <button class="icon-btn" id="btnSettings" aria-label="Configurações">⚙️</button>
-    <button class="icon-btn" id="btnLock" aria-label="Bloquear painel">🔒</button>
+    <button class="icon-btn" id="btnLock" aria-label="Sair do painel">🚪</button>
   </header>
 
   <div class="summary">
@@ -236,12 +247,14 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
     <div class="sum-card warn"><div class="lbl">Aguardando pgto.</div><div class="val" id="sumWait">R$ 0,00</div><div class="cnt" id="cntWait">0 pedidos</div></div>
   </div>
 
+  <div id="connBar" class="hidden">⚠️ Sem conexão — mostrando os últimos pedidos salvos. Tentando de novo automaticamente…</div>
+
   <div class="search-row">
     <div class="wrap"><span class="ico">🔍</span><input id="search" type="search" placeholder="Buscar cliente, telefone ou nº do pedido" aria-label="Buscar pedidos"></div>
   </div>
   <div class="chips" id="chips"></div>
 
-  <h2 class="section-title">Pedidos <span class="count" id="ordersCount"></span></h2>
+  <h2 class="section-title">Pedidos <span class="count" id="ordersCount"></span><span id="lastSync"></span></h2>
   <div id="orders"></div>
 </div>
 
@@ -333,10 +346,10 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
 
     <div class="set-block">
       <h3>🔑 Trocar a senha</h3>
-      <p>A senha fica salva só neste aparelho.</p>
+      <p>A senha vale em qualquer aparelho onde você abrir o painel. Use pelo menos 6 números.</p>
       <div class="stack">
         <div><label for="passCurrent">Senha atual</label><input id="passCurrent" type="password" inputmode="numeric" autocomplete="current-password"></div>
-        <div><label for="passNew">Nova senha (mín. 4 números)</label><input id="passNew" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        <div><label for="passNew">Nova senha (mín. 6 números)</label><input id="passNew" type="password" inputmode="numeric" autocomplete="new-password"></div>
         <div><label for="passConfirm">Repita a nova senha</label><input id="passConfirm" type="password" inputmode="numeric" autocomplete="new-password"></div>
         <button class="btn-outline pink" id="btnChangePass">Trocar senha</button>
       </div>
@@ -344,7 +357,7 @@ header.top .addr{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:
 
     <div class="set-block">
       <h3>💾 Backup dos pedidos</h3>
-      <p>Os pedidos ficam salvos neste aparelho. Baixe o backup de vez em quando e guarde o arquivo — se trocar de celular, é só restaurar aqui.</p>
+      <p>Os pedidos ficam guardados com segurança e aparecem em qualquer aparelho. Mesmo assim, baixe o backup de vez em quando e guarde o arquivo.</p>
       <div class="stack">
         <button class="btn-outline" id="btnBackup">⬇️ Baixar backup (arquivo)</button>
         <button class="btn-outline" id="btnRestore">⬆️ Restaurar de um backup</button>
@@ -419,16 +432,230 @@ var STATUS = {
 };
 var FILTERS = [["todos","Todos"],["aguardando","Aguardando"],["preparo","Em preparo"],["entrega","Saiu p/ entrega"],["concluido","Concluídos"],["cancelado","Cancelados"]];
 
-/* ================= armazenamento (neste aparelho) ================= */
-var LS = { orders:"sweets_orders_v1", pass:"sweets_pass_v1", settings:"sweets_settings_v1", counter:"sweets_counter_v1" };
+/* ================= armazenamento + nuvem ================= */
+var LS = { orders:"sweets_orders_cache_v2", settings:"sweets_settings_v1", refresh:"sweets_refresh_v1", known:"sweets_account_v1" };
 function lsGet(k, fb){ try{ var v = localStorage.getItem(k); return v==null ? fb : JSON.parse(v); }catch(e){ return fb; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 var orders = lsGet(LS.orders, []);
+if (!Array.isArray(orders)) orders = [];
 var settings = lsGet(LS.settings, { feePerKm: 1.20 });
 if (typeof settings.feePerKm !== "number" || !(settings.feePerKm >= 0)) settings.feePerKm = 1.20;
-var counter = lsGet(LS.counter, 0);
-function saveOrders(){ lsSet(LS.orders, orders); lsSet(LS.counter, counter); }
-function getPass(){ var p = lsGet(LS.pass, null); return (typeof p === "string" && p.length >= 4) ? p : null; }
+var counter = orders.length;
+function saveOrders(){ lsSet(LS.orders, orders); }
+
+/* ligação com o cardápio: pedidos guardados na nuvem, painel e cardápio leem/escrevem no mesmo lugar */
+var FB = {
+  apiKey: "AIzaSyBXVVIjS8_GsHjz9QadNzB14IIUPM-MmR4",
+  db: "https://vl-creditos-paineis-default-rtdb.firebaseio.com",
+  loja: "sweets-emporium",
+  email: "sweets-emporium@vlcreditos.app"
+};
+var ORDERS_PATH = "/lojas/" + FB.loja + "/pedidos.json";
+function orderPath(id){ return "/lojas/" + FB.loja + "/pedidos/" + encodeURIComponent(id) + ".json"; }
+var auth = { idToken:null, refreshToken:lsGet(LS.refresh, null), expiresAt:0 };
+var knownIds = null, newIds = {}, firstLoadDone = false, fetching = false, polling = null, audioCtx = null;
+
+function saveTokens(idToken, refreshToken, expiresIn){
+  if (idToken) auth.idToken = idToken;
+  if (refreshToken){ auth.refreshToken = refreshToken; lsSet(LS.refresh, refreshToken); }
+  auth.expiresAt = Date.now() + ((parseInt(expiresIn, 10) || 3600) * 1000);
+}
+function clearTokens(){
+  auth.idToken = null; auth.refreshToken = null; auth.expiresAt = 0;
+  try{ localStorage.removeItem(LS.refresh); }catch(e){}
+}
+async function fetchJson(url, opts){
+  opts = opts || {};
+  var timer = null;
+  if (window.AbortController){
+    var ctrl = new AbortController();
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function(){ ctrl.abort(); }, 15000);
+  }
+  try{
+    var res = await fetch(url, opts);
+    var txt = await res.text(), data = null;
+    try{ data = txt ? JSON.parse(txt) : null; }catch(e){}
+    if (!res.ok){
+      var err = new Error("HTTP " + res.status);
+      err.status = res.status; err.data = data;
+      err.code = (data && data.error && data.error.message) ? String(data.error.message).split(" ")[0] : null;
+      throw err;
+    }
+    return data;
+  } finally { if (timer) clearTimeout(timer); }
+}
+function authRequest(endpoint, payload){
+  return fetchJson("https://identitytoolkit.googleapis.com/v1/" + endpoint + "?key=" + FB.apiKey, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+  });
+}
+async function refreshIdToken(){
+  if (!auth.refreshToken) throw new Error("sem sessão");
+  var data = await fetchJson("https://securetoken.googleapis.com/v1/token?key=" + FB.apiKey, {
+    method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(auth.refreshToken)
+  });
+  saveTokens(data.id_token, data.refresh_token, data.expires_in);
+  return auth.idToken;
+}
+async function ensureToken(){
+  if (auth.idToken && auth.expiresAt > Date.now() + 60000) return auth.idToken;
+  return refreshIdToken();
+}
+async function cloudRequest(method, path, body){
+  var token = await ensureToken();
+  function doReq(t){
+    return fetchJson(FB.db + path + "?auth=" + encodeURIComponent(t), {
+      method:method, headers:{"Content-Type":"application/json"},
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  }
+  try{ return await doReq(token); }
+  catch(e){
+    if (e.status === 401 || e.status === 403){
+      auth.idToken = null; auth.expiresAt = 0;
+      return doReq(await refreshIdToken());
+    }
+    throw e;
+  }
+}
+function authErrorMsg(e){
+  if (e && e.code === "TOO_MANY_ATTEMPTS_TRY_LATER") return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+  if (e && e.code === "WEAK_PASSWORD") return "A senha precisa de pelo menos 6 números.";
+  if (e && e.code === "USER_DISABLED") return "Este acesso foi desativado. Fale com o suporte.";
+  if (e && !e.status) return "Sem internet. Confira a conexão e tente de novo.";
+  return "Não consegui entrar agora. Confira a conexão e tente de novo.";
+}
+
+/* conversão pedido da nuvem <-> painel */
+function cloudNum(v){ var n = Number(v); return isFinite(n) && n >= 0 ? n : 0; }
+function parseMoneyTxt(t){ return cloudNum(String(t).replace(/\./g,"").replace(",",".")); }
+function parseItens(txt){
+  var lines = [];
+  if (Array.isArray(txt)) lines = txt.map(function(x){ return typeof x === "string" ? x : ""; });
+  else if (typeof txt === "string") lines = txt.split("\n");
+  var items = lines.map(function(line){
+    line = String(line).trim();
+    if (!line) return null;
+    var m = line.match(/^(\d+)\s*x\s+(.+?)\s+—\s+R\$\s*([\d.]+,\d{2})\s*$/);
+    if (!m) return { id:uid(), name:line, detail:"", price:0, qty:1 };
+    var qty = Math.max(1, parseInt(m[1], 10) || 1), name = m[2].trim(), detail = "";
+    var dm = name.match(/^(.*\S)\s+\(([^()]*)\)$/);
+    if (dm){ name = dm[1]; detail = dm[2]; }
+    return { id:uid(), name:name, detail:detail, price:Math.round(parseMoneyTxt(m[3]) / qty * 100) / 100, qty:qty };
+  }).filter(Boolean);
+  return items;
+}
+function itensTexto(items){
+  return items.map(function(it){
+    return it.qty + "x " + it.name + (it.detail ? " (" + it.detail + ")" : "") + " — " + money(it.price * it.qty);
+  }).join("\n");
+}
+function cloudToOrder(id, r){
+  var endereco = typeof r.endereco === "string" ? r.endereco : "";
+  var retirada = !endereco || /retirada/i.test(endereco);
+  var pag = typeof r.pagamento === "string" ? r.pagamento : "Pix";
+  var payment = pag.indexOf("Cart") === 0 ? "Cartão" : (pag.indexOf("Dinheiro") === 0 ? "Dinheiro" : "Pix");
+  var changeFor = 0, m = pag.match(/troco[^0-9]*([\d.]+,\d{2})/i);
+  if (m) changeFor = parseMoneyTxt(m[1]);
+  return {
+    id:id, num:0, createdAt:cloudNum(r.criadoEm) || Date.now(),
+    status:STATUS[r.status] ? r.status : "aguardando",
+    client:String(r.cliente || "Cliente"), phone:String(r.telefone || ""),
+    type:retirada ? "retirada" : "entrega", address:retirada ? "" : endereco,
+    km:cloudNum(r.km), fee:cloudNum(r.entrega),
+    items:parseItens(r.itens),
+    subtotal:cloudNum(r.subtotal), total:cloudNum(r.total),
+    payment:payment, changeFor:changeFor,
+    obs:String(r.observacoes || ""), origem:String(r.origem || "")
+  };
+}
+function orderToCloud(o){
+  return {
+    cliente:o.client, telefone:o.phone || "", itens:itensTexto(o.items),
+    subtotal:o.subtotal, entrega:o.fee, km:o.km, total:o.total,
+    pagamento:o.payment + (o.payment === "Dinheiro" && o.changeFor ? " (troco p/ " + money(o.changeFor) + ")" : ""),
+    endereco:o.type === "retirada" ? "Retirada na loja" : (o.address || ""),
+    observacoes:o.obs || "", status:o.status, criadoEm:o.createdAt, origem:o.origem || "painel"
+  };
+}
+function renumber(){
+  orders.slice().sort(function(a,b){ return a.createdAt - b.createdAt; })
+    .forEach(function(o, i){ o.num = i + 1; });
+  counter = orders.length;
+}
+function setConn(ok){
+  $("connBar").classList.toggle("hidden", !!ok);
+  if (ok){
+    var d = new Date();
+    $("lastSync").textContent = "atualizado às " + String(d.getHours()).padStart(2,"0") + ":" +
+      String(d.getMinutes()).padStart(2,"0") + ":" + String(d.getSeconds()).padStart(2,"0");
+  }
+}
+function beep(){
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    [880, 1318].forEach(function(f, i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.18;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.4);
+    });
+  }catch(e){}
+}
+function alertNew(fresh){
+  activeFilter = "todos"; $("search").value = ""; renderAll();
+  try{ if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }catch(e){}
+  beep();
+  toast(fresh.length === 1
+    ? "🔔 Novo pedido: " + fresh[0].client + " — " + money(fresh[0].total)
+    : "🔔 " + fresh.length + " pedidos novos chegaram!");
+}
+async function fetchOrders(manual){
+  if (fetching || !auth.refreshToken) return;
+  fetching = true;
+  var btn = $("btnRefresh"); if (btn) btn.classList.add("spin");
+  try{
+    var data = await cloudRequest("GET", ORDERS_PATH);
+    var list = [];
+    if (data && typeof data === "object"){
+      Object.keys(data).forEach(function(id){
+        if (data[id] && typeof data[id] === "object") list.push(cloudToOrder(id, data[id]));
+      });
+    }
+    list.sort(function(a,b){ return b.createdAt - a.createdAt; });
+    var fresh = [];
+    if (firstLoadDone && knownIds){
+      list.forEach(function(o){ if (!knownIds[o.id]){ fresh.push(o); newIds[o.id] = true; } });
+    }
+    knownIds = {};
+    list.forEach(function(o){ knownIds[o.id] = true; });
+    Object.keys(newIds).forEach(function(id){ if (!knownIds[id]) delete newIds[id]; });
+    orders = list; renumber(); saveOrders(); firstLoadDone = true;
+    setConn(true); renderAll();
+    if (fresh.length) alertNew(fresh);
+    else if (manual) toast("🔄 Pedidos atualizados");
+  }catch(e){
+    if (e && (e.code === "INVALID_REFRESH_TOKEN" || e.code === "TOKEN_EXPIRED" || e.code === "USER_DISABLED")){
+      lock("Sua sessão expirou. Digite a senha para entrar de novo.");
+      return;
+    }
+    setConn(false); renderAll();
+    if (manual) toast("Sem internet agora — mostrando os últimos pedidos salvos.");
+  }finally{
+    fetching = false;
+    if (btn) btn.classList.remove("spin");
+  }
+}
+function startPolling(){
+  stopPolling();
+  polling = setInterval(function(){ if (!document.hidden) fetchOrders(false); }, 15000);
+}
+function stopPolling(){ if (polling){ clearInterval(polling); polling = null; } }
 
 /* ================= utilidades ================= */
 function $(id){ return document.getElementById(id); }
@@ -473,45 +700,114 @@ function renderOpen(){
   $("openText").textContent = st.text;
 }
 
-/* ================= senha ================= */
+/* ================= senha / login ================= */
+var lockMode = "login", lockBusy = false;
 function unlock(){
   $("lock").classList.add("hidden"); $("app").classList.remove("hidden"); $("fabBar").classList.remove("hidden");
-  try{ sessionStorage.setItem("sweets_unlocked","1"); }catch(e){}
-  renderAll();
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }catch(e){}
+  renderAll(); startPolling(); fetchOrders(false);
 }
-function setupLockMode(){
-  var first = !getPass();
-  $("lockSub").textContent = first ? "👋 Primeiro acesso — crie a senha do painel" : "🔒 Painel da Loja — digite a senha";
-  $("lockPass").placeholder = first ? "Crie uma senha" : "Senha";
-  $("lockConfirmWrap").classList.toggle("hidden", !first);
-  $("lockBtn").textContent = first ? "Criar senha e entrar" : "Entrar";
+function setupLockMode(mode){
+  lockMode = mode === "create" ? "create" : "login";
+  var create = lockMode === "create";
+  $("lockSub").textContent = create ? "👋 Primeiro acesso — crie a senha do painel" : "🔒 Painel da Loja — digite a senha";
+  $("lockPass").placeholder = create ? "Crie uma senha (mín. 6 números)" : "Senha";
+  $("lockPass").autocomplete = create ? "new-password" : "current-password";
+  $("lockConfirmWrap").classList.toggle("hidden", !create);
+  $("lockBtn").disabled = false;
+  $("lockBtn").textContent = create ? "Criar senha e entrar" : "Entrar";
+  $("lockSwitch").textContent = create ? "Já tenho senha — entrar" : "Primeiro acesso? Criar a senha";
 }
-function lock(){
-  try{ sessionStorage.removeItem("sweets_unlocked"); }catch(e){}
+function lock(msg){
+  stopPolling(); clearTokens();
+  firstLoadDone = false; knownIds = null; newIds = {};
   $("app").classList.add("hidden"); $("fabBar").classList.add("hidden"); $("lock").classList.remove("hidden");
   $("lockPass").value = ""; $("lockPassConfirm").value = ""; $("lockErr").textContent = "";
-  setupLockMode();
+  setupLockMode("login");
+  if (msg) lockError(msg);
   setTimeout(function(){ $("lockPass").focus(); }, 60);
 }
 function lockError(msg){
   $("lockErr").textContent = msg;
   var f = $("lockForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
 }
-$("lockForm").addEventListener("submit", function(ev){
+function setLockBusy(busy){
+  lockBusy = busy;
+  $("lockBtn").disabled = busy;
+  if (busy) $("lockBtn").textContent = lockMode === "create" ? "Criando…" : "Entrando…";
+  else setupLockMode(lockMode);
+}
+$("lockSwitch").onclick = function(){
+  $("lockErr").textContent = "";
+  setupLockMode(lockMode === "create" ? "login" : "create");
+  setTimeout(function(){ $("lockPass").focus(); }, 60);
+};
+$("lockForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
-  var stored = getPass(), typed = $("lockPass").value.trim();
-  if (!stored){
-    if (typed.length < 4){ lockError("A senha precisa de pelo menos 4 números."); return; }
+  if (lockBusy) return;
+  var typed = $("lockPass").value.trim();
+  if (!typed){ lockError("Digite a senha."); return; }
+  if (lockMode === "create"){
+    if (typed.length < 6){ lockError("A senha precisa de pelo menos 6 números."); return; }
     if (typed !== $("lockPassConfirm").value.trim()){ lockError("As senhas não conferem. Tente de novo."); return; }
-    lsSet(LS.pass, typed); $("lockErr").textContent = ""; unlock(); return;
   }
-  if (typed === stored){ $("lockErr").textContent=""; unlock(); }
-  else{
-    lockError("Senha incorreta. Tente de novo.");
-    $("lockPass").value = ""; $("lockPass").focus();
+  setLockBusy(true);
+  try{
+    if (lockMode === "create"){
+      var created;
+      try{
+        created = await authRequest("accounts:signUp", { email:FB.email, password:typed, returnSecureToken:true });
+      }catch(e){
+        if (e.code === "EMAIL_EXISTS"){
+          lsSet(LS.known, true);
+          setLockBusy(false); setupLockMode("login");
+          $("lockPass").value = ""; $("lockPassConfirm").value = "";
+          lockError("Essa loja já tem senha. Digite a senha correta para entrar.");
+          return;
+        }
+        throw e;
+      }
+      saveTokens(created.idToken, created.refreshToken, created.expiresIn);
+      lsSet(LS.known, true);
+      setLockBusy(false); unlock();
+      toast("🔑 Senha criada! Bem-vinda ao painel 💗");
+      return;
+    }
+    var session;
+    try{
+      session = await authRequest("accounts:signInWithPassword", { email:FB.email, password:typed, returnSecureToken:true });
+    }catch(e){
+      if ((e.code === "EMAIL_NOT_FOUND" || e.code === "INVALID_LOGIN_CREDENTIALS") && !lsGet(LS.known, false)){
+        setLockBusy(false); setupLockMode("create");
+        $("lockPassConfirm").value = "";
+        lockError("Primeiro acesso: repita a senha para criar o acesso da loja.");
+        setTimeout(function(){ $("lockPassConfirm").focus(); }, 60);
+        return;
+      }
+      if (e.code === "INVALID_PASSWORD" || e.code === "INVALID_LOGIN_CREDENTIALS" || e.code === "EMAIL_NOT_FOUND"){
+        setLockBusy(false);
+        lockError("Senha incorreta. Tente de novo.");
+        $("lockPass").value = ""; $("lockPass").focus();
+        return;
+      }
+      throw e;
+    }
+    saveTokens(session.idToken, session.refreshToken, session.expiresIn);
+    lsSet(LS.known, true);
+    setLockBusy(false); unlock();
+  }catch(e){
+    setLockBusy(false);
+    lockError(authErrorMsg(e));
   }
 });
-$("btnLock").onclick = lock;
+$("btnLock").onclick = function(){ lock(); toast("Você saiu do painel. Até logo! 👋"); };
+$("btnRefresh").onclick = function(){ fetchOrders(true); };
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && auth.refreshToken && !$("app").classList.contains("hidden")) fetchOrders(false);
+});
 
 /* ================= resumo ================= */
 function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
@@ -558,6 +854,7 @@ function orderCard(o){
       '</span><span class="p">' + money(it.price*it.qty) + '</span></li>';
   }).join("");
   var meta = [];
+  if (o.origem === "cardapio") meta.push("📲 Pedido feito pelo cardápio");
   if (o.phone) meta.push("📱 " + esc(o.phone));
   if (o.type === "entrega") meta.push("🛵 Entrega" + (o.address ? " — " + esc(o.address) : "") + (o.km ? " (" + String(o.km).replace(".",",") + " km · frete " + money(o.fee) + ")" : " (frete " + money(o.fee) + ")"));
   else meta.push("🏪 Retirada na loja");
@@ -572,7 +869,7 @@ function orderCard(o){
   if (o.status !== "cancelado" && o.status !== "concluido") actions += '<button class="act act-ghost" data-act="cancel" data-id="' + esc(o.id) + '" aria-label="Cancelar pedido">🚫</button>';
   actions += '<button class="act act-ghost" data-act="delete" data-id="' + esc(o.id) + '" aria-label="Excluir pedido">🗑️</button>';
   return '<article class="order' + (statusKey==="cancelado"?" cancelled":"") + '">' +
-    '<div class="order-head"><div><span class="order-num">Pedido nº ' + o.num + '</span> <span class="order-time">· ' + fmtWhen(o.createdAt) + '</span></div>' +
+    '<div class="order-head"><div><span class="order-num">Pedido nº ' + o.num + '</span>' + (newIds[o.id] ? '<span class="new-badge">NOVO</span>' : '') + ' <span class="order-time">· ' + fmtWhen(o.createdAt) + '</span></div>' +
     '<span class="status st-' + statusKey + '">' + st.label + '</span></div>' +
     '<div class="order-client">' + esc(o.client) + '</div>' +
     '<div class="order-meta">' + meta.join("<br>") + '</div>' +
@@ -591,7 +888,7 @@ function renderOrders(){
   });
   $("ordersCount").textContent = list.length ? "· " + list.length : "";
   if (!orders.length){
-    $("orders").innerHTML = '<div class="empty"><div class="big">🧾</div><h3>Nenhum pedido ainda</h3><p>Quando chegar um pedido pelo WhatsApp, toque em <b>“Novo pedido”</b> aqui embaixo e lance em segundos.</p></div>';
+    $("orders").innerHTML = '<div class="empty"><div class="big">🧾</div><h3>Nenhum pedido ainda</h3><p>Os pedidos feitos pelo <b>cardápio</b> aparecem aqui sozinhos. Você também pode lançar um pedido manual tocando em <b>“Novo pedido”</b>.</p></div>';
     return;
   }
   if (!list.length){
@@ -604,20 +901,49 @@ function renderOrders(){
   });
 }
 function findOrder(id){ return orders.filter(function(o){ return o.id===id; })[0]; }
-function orderAction(act, id){
+async function orderAction(act, id){
   var o = findOrder(id); if (!o) return;
   if (act === "advance"){
-    o.status = STATUS[o.status].next; saveOrders(); renderAll();
-    toast(o.status==="concluido" ? "🎉 Pedido nº " + o.num + " concluído!" : "Pedido nº " + o.num + ": " + STATUS[o.status].short);
+    var prev = o.status;
+    o.status = STATUS[o.status].next;
+    delete newIds[id];
+    saveOrders(); renderAll();
+    try{
+      await cloudRequest("PATCH", orderPath(id), { status:o.status });
+      toast(o.status === "concluido" ? "🎉 Pedido nº " + o.num + " concluído!" : "Pedido nº " + o.num + ": " + STATUS[o.status].short);
+    }catch(e){
+      o.status = prev; saveOrders(); renderAll(); setConn(false);
+      toast("Sem conexão — não consegui atualizar. Tente de novo.");
+    }
   } else if (act === "edit"){
+    delete newIds[id]; renderOrders();
     openForm(o);
   } else if (act === "cancel"){
-    askConfirm("🚫", "Cancelar o pedido nº " + o.num + "?", "Ele sai das vendas, mas fica guardado na lista de cancelados.", "Sim, cancelar", true, function(){
-      o.status = "cancelado"; saveOrders(); renderAll(); toast("Pedido nº " + o.num + " cancelado.");
+    askConfirm("🚫", "Cancelar o pedido nº " + o.num + "?", "Ele sai das vendas, mas fica guardado na lista de cancelados.", "Sim, cancelar", true, async function(){
+      var prevStatus = o.status;
+      o.status = "cancelado"; delete newIds[id];
+      saveOrders(); renderAll();
+      try{
+        await cloudRequest("PATCH", orderPath(id), { status:"cancelado" });
+        toast("Pedido nº " + o.num + " cancelado.");
+      }catch(e){
+        o.status = prevStatus; saveOrders(); renderAll(); setConn(false);
+        toast("Sem conexão — não consegui cancelar. Tente de novo.");
+      }
     });
   } else if (act === "delete"){
-    askConfirm("🗑️", "Excluir o pedido nº " + o.num + "?", "Isso apaga o pedido de vez deste aparelho. Não dá para desfazer.", "Sim, excluir", true, function(){
-      orders = orders.filter(function(x){ return x.id!==id; }); saveOrders(); renderAll(); toast("Pedido excluído.");
+    askConfirm("🗑️", "Excluir o pedido nº " + o.num + "?", "Isso apaga o pedido de vez. Não dá para desfazer.", "Sim, excluir", true, async function(){
+      var backup = orders.slice();
+      orders = orders.filter(function(x){ return x.id !== id; });
+      delete newIds[id]; if (knownIds) delete knownIds[id];
+      renumber(); saveOrders(); renderAll();
+      try{
+        await cloudRequest("DELETE", orderPath(id));
+        toast("Pedido excluído.");
+      }catch(e){
+        orders = backup; renumber(); saveOrders(); renderAll(); setConn(false);
+        toast("Sem conexão — não consegui excluir. Tente de novo.");
+      }
     });
   }
 }
@@ -798,7 +1124,7 @@ $("btnNew").onclick = function(){ openForm(null); };
 $("btnCloseForm").onclick = closeForm;
 $("orderOverlay").addEventListener("click", function(e){ if (e.target === this) closeForm(); });
 
-$("btnSaveOrder").onclick = function(){
+$("btnSaveOrder").onclick = async function(){
   var name = $("fName").value.trim();
   if (!cart.length){ toast("Adicione pelo menos um item 🛒"); return; }
   if (!name){ toast("Digite o nome do cliente 👤"); $("fName").focus(); return; }
@@ -811,17 +1137,36 @@ $("btnSaveOrder").onclick = function(){
     changeFor: formPay === "Dinheiro" ? parseNum($("fChange").value) : 0,
     obs: $("fObs").value.trim()
   };
-  if (editingId){
-    var o = findOrder(editingId);
-    if (o){ Object.keys(data).forEach(function(k){ o[k] = data[k]; }); }
-    saveOrders(); closeForm(); renderAll(); toast("✅ Pedido nº " + (o?o.num:"") + " atualizado!");
-  } else {
-    counter++;
-    var novo = Object.assign({ id: uid(), num: counter, createdAt: Date.now(), status: "aguardando" }, data);
-    orders.unshift(novo); saveOrders(); closeForm();
-    activeFilter = "todos"; $("search").value = ""; renderAll();
-    toast("🧾 Pedido nº " + novo.num + " lançado — " + money(novo.total));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  var btn = $("btnSaveOrder"), btnText = btn.textContent;
+  btn.disabled = true; btn.textContent = "Salvando…";
+  try{
+    if (editingId){
+      var o = findOrder(editingId);
+      if (!o) throw new Error("pedido não encontrado");
+      var merged = Object.assign({}, o, data);
+      var fields = orderToCloud(merged);
+      delete fields.status; delete fields.criadoEm; delete fields.origem;
+      await cloudRequest("PATCH", orderPath(editingId), fields);
+      Object.keys(data).forEach(function(k){ o[k] = data[k]; });
+      saveOrders(); closeForm(); renderAll();
+      toast("✅ Pedido nº " + o.num + " atualizado!");
+      fetchOrders(false);
+    } else {
+      var novo = Object.assign({ id:"tmp-" + uid(), num:orders.length + 1, createdAt:Date.now(), status:"aguardando", origem:"painel" }, data);
+      var res = await cloudRequest("POST", ORDERS_PATH, orderToCloud(novo));
+      if (res && res.name) novo.id = res.name;
+      if (knownIds) knownIds[novo.id] = true;
+      orders.unshift(novo); renumber(); saveOrders(); closeForm();
+      activeFilter = "todos"; $("search").value = ""; renderAll();
+      toast("🧾 Pedido nº " + novo.num + " lançado — " + money(novo.total));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      fetchOrders(false);
+    }
+  }catch(e){
+    setConn(false);
+    toast("Sem conexão — o pedido não foi salvo. Confira a internet e toque em salvar de novo.");
+  }finally{
+    btn.disabled = false; btn.textContent = btnText;
   }
 };
 
@@ -847,14 +1192,26 @@ $("btnSaveFee").onclick = function(){
   $("feeNow").textContent = money(settings.feePerKm) + "/km";
   toast("🛵 Frete atualizado: " + money(settings.feePerKm) + " por km");
 };
-$("btnChangePass").onclick = function(){
-  if ($("passCurrent").value !== getPass()){ toast("Senha atual incorreta 🔒"); return; }
-  var n = $("passNew").value.trim();
-  if (n.length < 4){ toast("A nova senha precisa de pelo menos 4 números."); return; }
+$("btnChangePass").onclick = async function(){
+  var current = $("passCurrent").value, n = $("passNew").value.trim();
+  if (!current){ toast("Digite a senha atual 🔒"); return; }
+  if (n.length < 6){ toast("A nova senha precisa de pelo menos 6 números."); return; }
   if (n !== $("passConfirm").value.trim()){ toast("As senhas novas não conferem."); return; }
-  lsSet(LS.pass, n);
-  $("passCurrent").value = ""; $("passNew").value = ""; $("passConfirm").value = "";
-  toast("🔑 Senha trocada com sucesso!");
+  var btn = $("btnChangePass");
+  btn.disabled = true; btn.textContent = "Trocando…";
+  try{
+    var session = await authRequest("accounts:signInWithPassword", { email:FB.email, password:current, returnSecureToken:true });
+    saveTokens(session.idToken, session.refreshToken, session.expiresIn);
+    var upd = await authRequest("accounts:update", { idToken:auth.idToken, password:n, returnSecureToken:true });
+    if (upd.idToken) saveTokens(upd.idToken, upd.refreshToken, upd.expiresIn);
+    $("passCurrent").value = ""; $("passNew").value = ""; $("passConfirm").value = "";
+    toast("🔑 Senha trocada com sucesso!");
+  }catch(e){
+    if (e.code === "INVALID_PASSWORD" || e.code === "INVALID_LOGIN_CREDENTIALS") toast("Senha atual incorreta 🔒");
+    else toast(authErrorMsg(e));
+  }finally{
+    btn.disabled = false; btn.textContent = "Trocar senha";
+  }
 };
 
 /* ================= backup ================= */
@@ -898,16 +1255,30 @@ $("restoreFile").addEventListener("change", function(){
         }),
         subtotal: num(o.subtotal), total: num(o.total),
         payment: ["Pix","Cartão","Dinheiro"].indexOf(o.payment) >= 0 ? o.payment : "Pix",
-        changeFor: num(o.changeFor), obs: str(o.obs)
+        changeFor: num(o.changeFor), obs: str(o.obs), origem: str(o.origem) || "painel"
       };
     });
-    askConfirm("⬆️", "Restaurar backup?", "Isso troca os " + orders.length + " pedidos atuais pelos " + list.length + " pedidos do backup. Não dá para desfazer.", "Sim, restaurar", true, function(){
-      orders = list;
-      counter = Math.max(counter, typeof data.counter === "number" ? data.counter : 0,
-        list.reduce(function(m,o){ return Math.max(m, o.num||0); }, 0));
-      if (data.settings && typeof data.settings.feePerKm === "number"){ settings = data.settings; lsSet(LS.settings, settings); }
-      saveOrders(); closeSettings(); renderAll();
-      toast("✅ Backup restaurado: " + orders.length + " pedidos.");
+    askConfirm("⬆️", "Restaurar backup?", "Isso troca os " + orders.length + " pedidos atuais pelos " + list.length + " pedidos do backup. Não dá para desfazer.", "Sim, restaurar", true, async function(){
+      toast("⬆️ Restaurando backup…");
+      try{
+        await cloudRequest("DELETE", ORDERS_PATH);
+        var asc = list.slice().sort(function(a,b){ return a.createdAt - b.createdAt; });
+        for (var i = 0; i < asc.length; i++){
+          var res = await cloudRequest("POST", ORDERS_PATH, orderToCloud(asc[i]));
+          if (res && res.name) asc[i].id = res.name;
+        }
+        orders = list.slice().sort(function(a,b){ return b.createdAt - a.createdAt; });
+        knownIds = {}; orders.forEach(function(o){ knownIds[o.id] = true; });
+        newIds = {}; renumber();
+        if (data.settings && typeof data.settings.feePerKm === "number"){ settings = data.settings; lsSet(LS.settings, settings); }
+        saveOrders(); closeSettings(); renderAll();
+        toast("✅ Backup restaurado: " + orders.length + " pedidos.");
+        fetchOrders(false);
+      }catch(e){
+        setConn(false);
+        toast("Não consegui restaurar agora. Confira a conexão e tente de novo.");
+        fetchOrders(false);
+      }
     });
   };
   reader.readAsText(file);
@@ -916,10 +1287,20 @@ $("restoreFile").addEventListener("change", function(){
 /* ================= início ================= */
 renderOpen();
 setInterval(renderOpen, 60000);
-setupLockMode();
-var wasUnlocked = false;
-try{ wasUnlocked = sessionStorage.getItem("sweets_unlocked") === "1" && !!getPass(); }catch(e){}
-if (wasUnlocked) unlock(); else setTimeout(function(){ $("lockPass").focus(); }, 80);
+setupLockMode("login");
+if (auth.refreshToken){
+  $("lockSub").textContent = "Conectando ao painel…";
+  $("lockBtn").disabled = true; $("lockBtn").textContent = "Entrando…";
+  refreshIdToken().then(function(){
+    lsSet(LS.known, true);
+    unlock();
+  }).catch(function(e){
+    if (e && e.status){ clearTokens(); setupLockMode("login"); setTimeout(function(){ $("lockPass").focus(); }, 80); }
+    else unlock(); /* sem internet: entra com os últimos pedidos salvos e tenta de novo sozinho */
+  });
+} else {
+  setTimeout(function(){ $("lockPass").focus(); }, 80);
+}
 </script>
 </body>
 </html>
