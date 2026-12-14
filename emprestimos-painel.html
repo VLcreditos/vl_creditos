@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Painel de demonstração VL Empréstimos: controle de empréstimos pessoais, taxa de liberação, parcelas e atrasados, com dados fictícios de exemplo." />
+    <link rel="icon" href="data:," />
+    <title>VL Empréstimos — Painel (exemplo)</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf4ef;
+        --surface: #ffffff;
+        --surface-2: #e2eee5;
+        --text: #0b2e23;
+        --dim: #4c6a58;
+        --border: #cfdfd3;
+        --accent: #0b7a4b;
+        --on-accent: #ffffff;
+        --hero: #0b3d2e;
+        --hero-text: #eaf5ef;
+        --hero-dim: #9fc7b2;
+        --danger: #c81e1e;
+        --danger-bg: #fef2f2;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --wa: #25d366;
+        --wa-text: #06351a;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #071f18;
+          --surface: #0e2e24;
+          --surface-2: #123a2d;
+          --text: #eaf5ef;
+          --dim: #9fc7b2;
+          --border: #1d4a3a;
+          --accent: #a3e635;
+          --on-accent: #122b06;
+          --hero: #0b3d2e;
+          --hero-text: #eaf5ef;
+          --hero-dim: #9fc7b2;
+          --danger: #f87171;
+          --danger-bg: #3a1518;
+          --warn: #fbbf24;
+          --warn-bg: #38300f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, a.btn, select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      button { font: inherit; cursor: pointer; color: inherit; background: none; border: none; }
+      button:disabled { opacity: .55; cursor: default; }
+      input, select { font: inherit; color: var(--text); }
+      .tnum { font-variant-numeric: tabular-nums; }
+      .wrap { max-width: 48rem; margin: 0 auto; padding: 0 1rem 2.5rem; }
+
+      header.top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: .75rem; padding: 1.25rem 0 .75rem;
+      }
+      header.top .brand { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+      header.top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+      .badge-exemplo {
+        background: var(--warn-bg); color: var(--warn); border-radius: 999px;
+        padding: .15rem .55rem; font-size: .75rem; font-weight: 800; white-space: nowrap;
+      }
+      .btn-ghost {
+        display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0;
+        border: 1px solid var(--border); background: var(--surface);
+        border-radius: 999px; padding: .45rem .85rem; font-size: .9rem; font-weight: 700;
+      }
+
+      .company {
+        display: flex; align-items: center; gap: .75rem;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: .8rem 1rem;
+      }
+      .company svg { color: var(--accent); flex-shrink: 0; }
+      .company .info { flex: 1; min-width: 0; }
+      .company .name { font-weight: 800; overflow-wrap: anywhere; }
+      .company .cnpj { font-size: .875rem; color: var(--dim); overflow-wrap: anywhere; }
+      .btn-edit {
+        display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0;
+        border: 1px solid var(--border); border-radius: 999px;
+        padding: .4rem .8rem; font-size: .875rem; font-weight: 800;
+      }
+
+      .hero {
+        margin-top: .75rem; background: var(--hero); color: var(--hero-text);
+        border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 10px 24px rgba(4, 40, 28, .25);
+      }
+      .hero .label { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--hero-dim); margin: 0; }
+      .hero .amount { font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 800; letter-spacing: -.02em; margin: .25rem 0 0; line-height: 1.1; }
+      .hero .sub { font-size: .875rem; color: var(--hero-dim); margin: .3rem 0 0; }
+      .hero .overdue-alert {
+        margin-top: 1rem; width: 100%; display: flex; align-items: center; gap: .6rem;
+        background: var(--danger-bg); color: var(--danger); text-align: left;
+        border-radius: 1rem; padding: .8rem 1rem; font-weight: 800;
+      }
+      .hero .overdue-alert svg { flex-shrink: 0; }
+
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .5rem; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: .75rem; text-align: left; width: 100%;
+      }
+      .stat .slabel { display: flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 800; color: var(--dim); margin: 0; }
+      .stat .slabel svg { flex-shrink: 0; }
+      .stat .svalue { font-size: clamp(.82rem, 3.6vw, 1.1rem); font-weight: 800; margin: .3rem 0 0; white-space: nowrap; }
+      .stat .ssub { font-size: .75rem; color: var(--dim); margin: .15rem 0 0; }
+
+      .btn-new {
+        margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem;
+        background: var(--accent); color: var(--on-accent); border-radius: 1rem;
+        padding: .9rem 1rem; font-size: 1rem; font-weight: 800;
+      }
+      .notice {
+        margin-top: .75rem; background: var(--surface-2); border-radius: .75rem;
+        padding: .65rem 1rem; font-size: .875rem; font-weight: 700;
+      }
+      .notice[hidden] { display: none; }
+
+      .search { position: relative; margin-top: 1.25rem; }
+      .search svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; }
+      .search input {
+        width: 100%; border: 1px solid var(--border); background: var(--surface);
+        border-radius: 1rem; padding: .7rem 1rem .7rem 2.6rem; font-size: 1rem; outline: none;
+      }
+      .search input::placeholder { color: var(--dim); }
+      .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+      .chip {
+        border: 1px solid var(--border); background: var(--surface); color: var(--dim);
+        border-radius: 999px; padding: .45rem .9rem; font-size: .875rem; font-weight: 800;
+      }
+      .chip[aria-pressed="true"] { background: var(--hero); color: var(--hero-text); border-color: var(--hero); }
+
+      .list { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+      .card-head { display: flex; align-items: flex-start; gap: .75rem; }
+      .avatar {
+        width: 2.75rem; height: 2.75rem; flex-shrink: 0; border-radius: 999px;
+        background: var(--hero); color: var(--hero-text);
+        display: flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800;
+      }
+      .card-head .who { flex: 1; min-width: 0; }
+      .card-head .who .row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+      .card-head h2 { font-size: 1rem; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+      .status { border-radius: 999px; padding: .12rem .55rem; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+      .status.warn { background: var(--warn-bg); color: var(--warn); }
+      .status.ok { background: var(--surface-2); color: var(--accent); }
+      .status.danger { background: var(--danger-bg); color: var(--danger); }
+      .status.dim { background: var(--surface-2); color: var(--dim); }
+      .card-head .meta { font-size: .875rem; color: var(--dim); margin: .2rem 0 0; }
+      .card-head .total { flex-shrink: 0; text-align: right; }
+      .card-head .total .tlabel { font-size: .72rem; font-weight: 800; color: var(--dim); margin: 0; }
+      .card-head .total .tvalue { font-weight: 800; margin: 0; white-space: nowrap; }
+
+      .steps { display: flex; gap: .4rem; margin-top: .85rem; }
+      .step { flex: 1; display: flex; align-items: center; gap: .4rem; min-width: 0; }
+      .step .dot {
+        width: 1.3rem; height: 1.3rem; flex-shrink: 0; border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .65rem; font-weight: 800; background: var(--surface-2); color: var(--dim);
+      }
+      .step.reached .dot { background: var(--accent); color: var(--on-accent); }
+      .step .sname { font-size: .7rem; line-height: 1.2; font-weight: 800; color: var(--dim); }
+      .step.reached .sname { color: var(--text); }
+
+      .progress { height: .5rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: .75rem; }
+      .progress > div { height: 100%; border-radius: 999px; background: var(--accent); }
+      .progress > div.late { background: var(--danger); }
+      .stage-line { display: flex; align-items: flex-start; gap: .4rem; font-size: .875rem; color: var(--dim); margin: .45rem 0 0; }
+      .stage-line svg { flex-shrink: 0; margin-top: .1rem; }
+
+      .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+      .actions .btn {
+        flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+        border-radius: .75rem; padding: .65rem .8rem; font-weight: 800; white-space: nowrap;
+        text-decoration: none; font-size: .95rem;
+      }
+      .btn-accent { background: var(--accent); color: var(--on-accent); }
+      .btn-wa { background: var(--wa); color: var(--wa-text); }
+      .btn-outline { border: 1px solid var(--border); color: var(--text); }
+      .btn-outline svg { transition: transform .2s; }
+      .btn-outline[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+      .details { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .85rem; }
+      .details h3 { display: flex; align-items: center; gap: .4rem; font-size: .875rem; font-weight: 800; margin: 0; }
+      .details dl { margin: .6rem 0 0; display: flex; flex-direction: column; gap: .3rem; font-size: .875rem; }
+      .details dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+      .details dt { color: var(--dim); flex-shrink: 0; }
+      .details dd { margin: 0; text-align: right; font-weight: 800; overflow-wrap: anywhere; }
+      .records { margin-top: 1rem; background: var(--surface-2); border-radius: 1rem; padding: .85rem; }
+      .records .grid { display: grid; grid-template-columns: 1fr; gap: .6rem; margin-top: .6rem; }
+      @media (min-width: 560px) { .records .grid { grid-template-columns: 1fr 1fr; } }
+      .records label, .field label, .field .flabel { display: block; font-size: .8rem; font-weight: 800; color: var(--dim); margin-bottom: .3rem; }
+      .records input, .field input, .field select {
+        width: 100%; border: 1px solid var(--border); background: var(--bg);
+        border-radius: .75rem; padding: .65rem .8rem; font-size: 1rem; outline: none;
+      }
+      .records .save {
+        margin-top: .65rem; width: 100%; background: var(--hero); color: var(--hero-text);
+        border-radius: .75rem; padding: .7rem 1rem; font-weight: 800;
+      }
+      .installments { list-style: none; margin: .4rem 0 0; padding: 0; }
+      .installments li {
+        display: flex; align-items: center; gap: .75rem; padding: .65rem 0;
+        border-top: 1px solid var(--border);
+      }
+      .installments li:first-child { border-top: none; }
+      .inst-dot {
+        width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .75rem; font-weight: 800; background: var(--surface-2); color: var(--dim);
+      }
+      .inst-dot.paid { background: var(--accent); color: var(--on-accent); }
+      .inst-dot.late { background: var(--danger-bg); color: var(--danger); }
+      .inst-info { flex: 1; min-width: 0; }
+      .inst-info .ivalue { font-weight: 800; margin: 0; }
+      .inst-info .ivalue span { font-size: .875rem; font-weight: 700; color: var(--dim); }
+      .inst-info .istate { font-size: .75rem; font-weight: 800; margin: .1rem 0 0; color: var(--dim); }
+      .inst-info .istate.paid { color: var(--accent); }
+      .inst-info .istate.late { color: var(--danger); }
+      .inst-info .istate.today { color: var(--warn); }
+      .btn-baixa {
+        display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0;
+        background: var(--accent); color: var(--on-accent); border-radius: .6rem;
+        padding: .45rem .7rem; font-size: .875rem; font-weight: 800;
+      }
+      .btn-undo {
+        display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0;
+        border: 1px solid var(--border); border-radius: .6rem;
+        padding: .45rem .7rem; font-size: .875rem; font-weight: 800;
+      }
+      .btn-delete {
+        display: inline-flex; align-items: center; gap: .4rem; margin-top: .6rem;
+        color: var(--danger); font-size: .875rem; font-weight: 800; padding: .5rem .5rem;
+      }
+      .empty {
+        border: 1px dashed var(--border); background: var(--surface); border-radius: var(--radius);
+        padding: 2.5rem 1rem; text-align: center;
+      }
+      .empty p { margin: 0; font-weight: 800; }
+      .empty .hint { margin-top: .3rem; font-size: .875rem; font-weight: 600; color: var(--dim); }
+      footer.note { margin-top: 1.5rem; text-align: center; font-size: .75rem; color: var(--dim); line-height: 1.6; }
+
+      .overlay {
+        position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .overlay[hidden] { display: none; }
+      @media (min-width: 640px) { .overlay { align-items: center; padding: 1rem; } }
+      .modal {
+        width: 100%; max-width: 32rem; max-height: 92dvh; overflow-y: auto;
+        background: var(--surface); color: var(--text);
+        border-radius: 1.5rem 1.5rem 0 0; padding: 1.25rem;
+        padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (min-width: 640px) { .modal { border-radius: 1.5rem; } }
+      .modal .mhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .modal h2 { font-size: 1.125rem; font-weight: 800; margin: 0; }
+      .modal .close {
+        width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 999px;
+        background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+      }
+      .modal .intro { font-size: .875rem; color: var(--dim); margin: .4rem 0 0; line-height: 1.55; }
+      .modal form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.1rem; }
+      .field .hint { font-size: .75rem; color: var(--dim); margin: .35rem 0 0; line-height: 1.5; }
+      .field .error { font-size: .875rem; font-weight: 700; color: var(--danger); margin: .35rem 0 0; }
+      .field .error[hidden] { display: none; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .fee-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+      .fee-opt {
+        border: 1px solid var(--border); background: var(--bg); color: var(--dim);
+        border-radius: .75rem; padding: .8rem; font-size: 1.1rem; font-weight: 800;
+      }
+      .fee-opt[aria-checked="true"] { background: var(--hero); color: var(--hero-text); border-color: var(--hero); }
+      .preview { background: var(--surface-2); border-radius: 1rem; padding: .85rem 1rem; font-size: .9rem; line-height: 1.65; }
+      .preview[hidden] { display: none; }
+      .preview strong { font-weight: 800; }
+      .btn-submit {
+        width: 100%; background: var(--accent); color: var(--on-accent);
+        border-radius: 1rem; padding: .9rem 1rem; font-weight: 800; font-size: 1rem;
+      }
+      .confirm-actions { display: flex; gap: .5rem; margin-top: 1.25rem; }
+      .confirm-actions button { flex: 1; border-radius: .75rem; padding: .8rem 1rem; font-weight: 800; }
+      .confirm-actions .cancel { border: 1px solid var(--border); }
+      .confirm-actions .danger { background: var(--danger); color: #fff; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div class="brand">
+          <h1>VL Empréstimos</h1>
+          <span class="badge-exemplo">Exemplo</span>
+        </div>
+        <button type="button" class="btn-ghost" id="btn-restore"></button>
+      </header>
+
+      <section class="company" aria-label="Dados da empresa">
+        <span id="company-icon"></span>
+        <div class="info">
+          <div class="name" id="company-name"></div>
+          <div class="cnpj tnum" id="company-cnpj"></div>
+        </div>
+        <button type="button" class="btn-edit" id="btn-company"></button>
+      </section>
+
+      <section class="hero" aria-label="Resumo">
+        <p class="label" id="hero-label"></p>
+        <p class="amount tnum" id="hero-amount"></p>
+        <p class="sub tnum" id="hero-sub"></p>
+        <div id="hero-alert"></div>
+      </section>
+
+      <section class="stats" id="stats-1" aria-label="Taxas e crédito"></section>
+      <section class="stats" id="stats-2" aria-label="Totais"></section>
+
+      <button type="button" class="btn-new" id="btn-new"></button>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <div class="search">
+        <span id="search-icon"></span>
+        <input id="search" type="search" placeholder="Buscar cliente…" aria-label="Buscar cliente" autocomplete="off" />
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar empréstimos"></div>
+
+      <section class="list" id="list" aria-label="Empréstimos"></section>
+
+      <footer class="note">
+        Painel de demonstração da VL Empréstimos — empresa, clientes, telefones e valores fictícios.<br />
+        As alterações ficam salvas só neste aparelho. Use “Restaurar” pra voltar ao exemplo original.
+      </footer>
+    </main>
+
+    <!-- Novo empréstimo -->
+    <div class="overlay" id="overlay-new" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Novo empréstimo">
+        <div class="mhead">
+          <h2>Novo empréstimo</h2>
+          <button type="button" class="close" data-close aria-label="Fechar formulário"></button>
+        </div>
+        <p class="intro" id="new-intro"></p>
+        <form id="form-new" novalidate>
+          <div class="field">
+            <label for="f-name">Nome do cliente</label>
+            <input id="f-name" type="text" placeholder="Ex.: Carlos Mendes" autocomplete="off" />
+            <p class="error" id="e-name" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-whats">WhatsApp do cliente</label>
+            <input id="f-whats" type="tel" placeholder="(71) 90000-0000" autocomplete="off" />
+            <p class="hint">É pra esse número que vão a cobrança da taxa e das parcelas.</p>
+          </div>
+          <div class="field">
+            <span class="flabel">Taxa de liberação</span>
+            <div class="fee-opts" role="radiogroup" aria-label="Taxa de liberação">
+              <button type="button" class="fee-opt tnum" data-fee="10" role="radio" aria-checked="false">R$ 10,00</button>
+              <button type="button" class="fee-opt tnum" data-fee="20" role="radio" aria-checked="true">R$ 20,00</button>
+            </div>
+            <p class="hint">O cliente paga a taxa primeiro; depois você marca “taxa paga” e libera o crédito.</p>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="f-principal">Valor do empréstimo (R$)</label>
+              <input id="f-principal" type="text" inputmode="decimal" placeholder="2.000" autocomplete="off" />
+              <p class="error" id="e-principal" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-interest">Juros total (%)</label>
+              <input id="f-interest" type="text" inputmode="decimal" value="30" autocomplete="off" />
+              <p class="error" id="e-interest" hidden></p>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="f-count">Parcelas</label>
+              <input id="f-count" type="text" inputmode="numeric" value="5" autocomplete="off" />
+              <p class="error" id="e-count" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-frequency">Frequência</label>
+              <select id="f-frequency">
+                <option value="semanal">Semanal</option>
+                <option value="quinzenal">Quinzenal (15 dias)</option>
+                <option value="mensal" selected>Mensal</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-firstdue">Primeiro vencimento</label>
+            <input id="f-firstdue" type="date" />
+            <p class="error" id="e-firstdue" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-note">Observação (opcional)</label>
+            <input id="f-note" type="text" placeholder="Ex.: indicado por outro cliente" autocomplete="off" />
+          </div>
+          <div class="preview tnum" id="new-preview" hidden></div>
+          <button type="submit" class="btn-submit">Cadastrar como aguardando taxa</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dados da empresa -->
+    <div class="overlay" id="overlay-company" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Dados da empresa">
+        <div class="mhead">
+          <h2>Dados da empresa</h2>
+          <button type="button" class="close" data-close aria-label="Fechar formulário"></button>
+        </div>
+        <p class="intro">Nome e CNPJ que aparecem no painel, nos detalhes de cada empréstimo e nas mensagens de cobrança. No exemplo, use dados fictícios.</p>
+        <form id="form-company" novalidate>
+          <div class="field">
+            <label for="c-name">Nome da empresa</label>
+            <input id="c-name" type="text" placeholder="Ex.: VL Empréstimos LTDA (exemplo)" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="c-cnpj">CNPJ</label>
+            <input id="c-cnpj" type="text" placeholder="00.000.000/0001-00" autocomplete="off" />
+          </div>
+          <p class="error" id="e-company" hidden style="color:var(--danger);font-weight:700;font-size:.875rem;margin:0"></p>
+          <button type="submit" class="btn-submit">Salvar dados da empresa</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmação -->
+    <div class="overlay" id="overlay-confirm" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="Confirmação" style="max-width:24rem">
+        <h2 id="confirm-title"></h2>
+        <p class="intro" id="confirm-body"></p>
+        <div class="confirm-actions">
+          <button type="button" class="cancel" id="confirm-cancel">Cancelar</button>
+          <button type="button" class="danger" id="confirm-ok"></button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- ícones (SVG inline) ---------- */
+      function icon(path, size) {
+        size = size || 18;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+      }
+      var ICON = {
+        restore: icon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>', 15),
+        building: icon('<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>', 22),
+        pencil: icon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>', 14),
+        wallet: icon('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>', 16),
+        alert: icon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 18),
+        clock: icon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 16),
+        receipt: icon('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>', 16),
+        handcoins: icon('<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><circle cx="16" cy="9" r="2.9"/><path d="M16 5.8v.4"/><path d="M16 11.8v.4"/><path d="M14.4 7.2c.3-.3.9-.5 1.6-.5 1 0 1.6.5 1.6 1.1 0 1.4-3.2.8-3.2 2.3 0 .6.7 1.1 1.6 1.1.7 0 1.3-.2 1.6-.5"/>', 16),
+        piggy: icon('<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-1.2c.9.2 1.8.2 2.8 0V20a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-4c1-.5 1.7-1 2-2h2a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>', 16),
+        trend: icon('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', 16),
+        plus: icon('<path d="M5 12h14"/><path d="M12 5v14"/>', 20),
+        search: icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 18),
+        check: icon('<path d="M20 6 9 17l-5-5"/>', 15),
+        checkSm: icon('<path d="M20 6 9 17l-5-5"/>', 12),
+        msg: icon('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', 18),
+        chevron: icon('<path d="m6 9 6 6 6-6"/>', 17),
+        calendar: icon('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>', 15),
+        file: icon('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', 15),
+        undo: icon('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>', 14),
+        trash: icon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 15),
+        x: icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 18)
+      };
+
+      /* ---------- utilidades ---------- */
+      var STORAGE_KEY = "vl-emprestimos-exemplo-v1";
+      var FREQ_LABEL = { semanal: "por semana", quinzenal: "a cada 15 dias", mensal: "por mês" };
+      var STAGE_ORDER = { aguardando_taxa: 0, taxa_paga: 1, liberado: 2 };
+
+      function brl(cents) {
+        return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function esc(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function todayLocal() {
+        var now = new Date();
+        return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+      }
+      function fmtDate(value) {
+        var p = String(value).split("-");
+        return p[2] + "/" + p[1] + "/" + p[0];
+      }
+      function fmtDateTime(iso) {
+        if (!iso) return "—";
+        return new Date(iso).toLocaleDateString("pt-BR");
+      }
+      function parseDateUTC(value) {
+        var p = value.split("-").map(Number);
+        return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      }
+      function formatDateUTC(date) { return date.toISOString().slice(0, 10); }
+      function addDays(value, days) {
+        var d = parseDateUTC(value);
+        d.setUTCDate(d.getUTCDate() + days);
+        return formatDateUTC(d);
+      }
+      function addPeriods(value, frequency, periods) {
+        if (frequency === "semanal") return addDays(value, periods * 7);
+        if (frequency === "quinzenal") return addDays(value, periods * 15);
+        var date = parseDateUTC(value);
+        var day = date.getUTCDate();
+        date.setUTCDate(1);
+        date.setUTCMonth(date.getUTCMonth() + periods);
+        var lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+        date.setUTCDate(Math.min(day, lastDay));
+        return formatDateUTC(date);
+      }
+      function diffDays(from, to) {
+        return Math.round((parseDateUTC(to) - parseDateUTC(from)) / 86400000);
+      }
+      function parseNumber(value) {
+        return Number(String(value).replace(/\./g, "").replace(",", "."));
+      }
+      function initials(name) {
+        var parts = name.replace(/\s*\([^)]*\)\s*/g, " ").trim().split(/\s+/);
+        var first = parts[0] ? parts[0][0] : "";
+        var last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+        return (first + last).toUpperCase();
+      }
+
+      /* ---------- dados de exemplo (fictícios) ---------- */
+      var DEFAULT_COMPANY = { name: "VL Empréstimos LTDA (exemplo)", cnpj: "00.000.000/0001-00" };
+
+      function buildLoan(id, input, today) {
+        var totalCents = Math.round(input.principalCents * (1 + input.interestPercent / 100));
+        var baseCents = Math.floor(totalCents / input.installmentsCount);
+        var installments = [];
+        for (var idx = 0; idx < input.installmentsCount; idx++) {
+          var isLast = idx === input.installmentsCount - 1;
+          installments.push({
+            id: id * 1000 + idx + 1,
+            number: idx + 1,
+            amountCents: isLast ? totalCents - baseCents * (input.installmentsCount - 1) : baseCents,
+            dueDate: addPeriods(input.firstDueDate, input.frequency, idx),
+            paidAt: idx < input.paidCount ? new Date(Date.now() - 86400000).toISOString() : null
+          });
+        }
+        return {
+          id: id,
+          clientName: input.clientName,
+          whatsapp: input.whatsapp || "",
+          principalCents: input.principalCents,
+          interestPercent: input.interestPercent,
+          installmentsCount: input.installmentsCount,
+          frequency: input.frequency,
+          firstDueDate: input.firstDueDate,
+          note: input.note || "",
+          feeCents: input.feeCents,
+          stage: input.stage,
+          feePaidAt: input.stage === "aguardando_taxa" ? null : new Date(Date.now() - (input.feePaidDaysAgo || 0) * 86400000).toISOString(),
+          releasedAt: input.stage === "liberado" ? new Date(Date.now() - (input.releasedDaysAgo || 0) * 86400000).toISOString() : null,
+          feeReceipt: input.feeReceipt || "",
+          contractNumber: input.contractNumber || "",
+          installments: installments
+        };
+      }
+
+      function seedState() {
+        var today = todayLocal();
+        var demo = [
+          { clientName: "Carlos Mendes (exemplo)", whatsapp: "(71) 90000-0001", principalCents: 200000, interestPercent: 30, installmentsCount: 5, frequency: "mensal", firstDueDate: addDays(today, -70), note: "Cliente antigo, paga no Pix.", feeCents: 2000, stage: "liberado", feeReceipt: "REC-1001", contractNumber: "CTR-2026-001", paidCount: 2, feePaidDaysAgo: 101, releasedDaysAgo: 100 },
+          { clientName: "Ana Paula Souza (exemplo)", whatsapp: "(71) 90000-0002", principalCents: 80000, interestPercent: 25, installmentsCount: 4, frequency: "semanal", firstDueDate: addDays(today, -14), note: "", feeCents: 1000, stage: "liberado", feeReceipt: "REC-1002", contractNumber: "CTR-2026-002", paidCount: 2, feePaidDaysAgo: 22, releasedDaysAgo: 21 },
+          { clientName: "Roberto Lima (exemplo)", whatsapp: "(71) 90000-0003", principalCents: 500000, interestPercent: 40, installmentsCount: 10, frequency: "mensal", firstDueDate: addDays(today, -95), note: "Indicado pelo Carlos.", feeCents: 2000, stage: "liberado", feeReceipt: "REC-1003", contractNumber: "CTR-2026-003", paidCount: 3, feePaidDaysAgo: 126, releasedDaysAgo: 125 },
+          { clientName: "Juliana Costa (exemplo)", whatsapp: "(71) 90000-0004", principalCents: 150000, interestPercent: 20, installmentsCount: 6, frequency: "quinzenal", firstDueDate: addDays(today, 15), note: "Taxa paga, liberar o crédito.", feeCents: 1000, stage: "taxa_paga", feeReceipt: "REC-1004", contractNumber: "", paidCount: 0, feePaidDaysAgo: 1 },
+          { clientName: "Fernanda Rocha (exemplo)", whatsapp: "(71) 90000-0005", principalCents: 300000, interestPercent: 35, installmentsCount: 6, frequency: "mensal", firstDueDate: addDays(today, 30), note: "Aguardando a taxa pra liberar.", feeCents: 2000, stage: "aguardando_taxa", feeReceipt: "", contractNumber: "", paidCount: 0 },
+          { clientName: "Marcos Vinícius (exemplo)", whatsapp: "(71) 90000-0006", principalCents: 60000, interestPercent: 30, installmentsCount: 3, frequency: "mensal", firstDueDate: addDays(today, -100), note: "Quitou tudo certinho.", feeCents: 1000, stage: "liberado", feeReceipt: "REC-1006", contractNumber: "CTR-2026-006", paidCount: 3, feePaidDaysAgo: 131, releasedDaysAgo: 130 }
+        ];
+        return {
+          company: { name: DEFAULT_COMPANY.name, cnpj: DEFAULT_COMPANY.cnpj },
+          nextId: demo.length + 1,
+          loans: demo.map(function (input, i) { return buildLoan(i + 1, input, today); })
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.company && Array.isArray(parsed.loans)) return parsed;
+          }
+        } catch (e) { /* sem armazenamento: usa o exemplo em memória */ }
+        return seedState();
+      }
+      function saveState() {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      var state = loadState();
+      var ui = { filter: "todos", search: "", expandedId: null, fee: 20 };
+
+      /* ---------- derivações ---------- */
+      function derive(loan, today) {
+        var totalCents = 0, paidCents = 0, remainingCents = 0, paidCount = 0;
+        var overdueCents = 0, overdueCount = 0, next = null;
+        loan.installments.forEach(function (inst) {
+          totalCents += inst.amountCents;
+          if (inst.paidAt) { paidCents += inst.amountCents; paidCount++; }
+          else {
+            remainingCents += inst.amountCents;
+            if (!next) next = inst;
+            if (loan.stage === "liberado" && inst.dueDate < today) {
+              overdueCents += inst.amountCents; overdueCount++;
+            }
+          }
+        });
+        var status;
+        if (loan.stage === "aguardando_taxa") status = "aguardando-taxa";
+        else if (loan.stage === "taxa_paga") status = "taxa-paga";
+        else if (!next) status = "quitado";
+        else if (overdueCount > 0) status = "atrasado";
+        else if (next.dueDate === today) status = "hoje";
+        else status = "em-dia";
+        return { totalCents: totalCents, paidCents: paidCents, remainingCents: remainingCents, paidCount: paidCount, next: next, overdueCents: overdueCents, overdueCount: overdueCount, status: status };
+      }
+
+      var STATUS_META = {
+        "aguardando-taxa": { label: "Aguardando taxa", cls: "warn" },
+        "taxa-paga": { label: "Taxa paga", cls: "ok" },
+        "atrasado": { label: "Atrasado", cls: "danger" },
+        "hoje": { label: "Vence hoje", cls: "warn" },
+        "em-dia": { label: "Em dia", cls: "ok" },
+        "quitado": { label: "Quitado", cls: "dim" }
+      };
+
+      function stageLabel(loan, d, today) {
+        if (loan.stage === "aguardando_taxa")
+          return "Aguardando a taxa de liberação de " + brl(loan.feeCents) + " pra liberar " + brl(loan.principalCents);
+        if (loan.stage === "taxa_paga")
+          return "Taxa de " + brl(loan.feeCents) + " paga — aguardando liberar o crédito de " + brl(loan.principalCents);
+        if (!d.next) return "Todas as parcelas pagas";
+        var days = diffDays(today, d.next.dueDate);
+        var when = days < 0 ? "venceu há " + (-days) + (days === -1 ? " dia" : " dias")
+          : days === 0 ? "vence hoje"
+          : days === 1 ? "vence amanhã"
+          : "vence em " + days + " dias";
+        return "Parcela " + d.next.number + "/" + loan.installmentsCount + " de " + brl(d.next.amountCents) + " " + when + " (" + fmtDate(d.next.dueDate) + ")";
+      }
+
+      function whatsappLink(loan, d, today) {
+        var digits = loan.whatsapp.replace(/\D/g, "");
+        if (!digits) return null;
+        var phone = digits.indexOf("55") === 0 ? digits : "55" + digits;
+        var firstName = loan.clientName.replace(/\s*\(exemplo\)\s*/i, "").split(" ")[0];
+        var company = state.company;
+        var text;
+        if (loan.stage === "aguardando_taxa") {
+          text = "Olá, " + firstName + "! Aqui é da " + company.name + " (CNPJ " + company.cnpj + "). Seu empréstimo pessoal de " + brl(loan.principalCents) + " está aprovado e aguardando o pagamento da taxa de liberação de " + brl(loan.feeCents) + ". Assim que a taxa for paga, liberamos o crédito e te enviamos o recibo e o contrato. Qualquer dúvida, me chama aqui. Obrigado!";
+        } else if (loan.stage === "taxa_paga") {
+          text = "Olá, " + firstName + "! Aqui é da " + company.name + " (CNPJ " + company.cnpj + "). Recebemos sua taxa de liberação de " + brl(loan.feeCents) + (loan.feeReceipt ? " (recibo " + loan.feeReceipt + ")" : "") + ". Seu crédito de " + brl(loan.principalCents) + " está em liberação e já te enviamos o contrato. Obrigado pela confiança!";
+        } else {
+          if (!d.next) return null;
+          text = d.next.dueDate < today
+            ? "Olá, " + firstName + "! Aqui é da " + company.name + ". Passando pra lembrar que a parcela " + d.next.number + "/" + loan.installmentsCount + " de " + brl(d.next.amountCents) + " do seu empréstimo venceu em " + fmtDate(d.next.dueDate) + " e está em aberto. Consegue acertar hoje? Qualquer dúvida, me chama aqui. Obrigado!"
+            : "Olá, " + firstName + "! Aqui é da " + company.name + ". Passando pra lembrar da parcela " + d.next.number + "/" + loan.installmentsCount + " de " + brl(d.next.amountCents) + " do seu empréstimo, com vencimento em " + fmtDate(d.next.dueDate) + ". Qualquer dúvida, me chama aqui. Obrigado!";
+        }
+        return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+      }
+
+      /* ---------- renderização ---------- */
+      var $ = function (id) { return document.getElementById(id); };
+
+      function statCard(iconHtml, label, value, sub, filter) {
+        var inner = '<p class="slabel">' + iconHtml + esc(label) + '</p>' +
+          '<p class="svalue tnum">' + esc(value) + "</p>" +
+          (sub ? '<p class="ssub tnum">' + esc(sub) + "</p>" : "");
+        if (filter) {
+          return '<button type="button" class="stat" data-action="filter" data-filter="' + filter + '" aria-label="' + esc(label + ": " + value + ". Tocar pra filtrar.") + '">' + inner + "</button>";
+        }
+        return '<div class="stat">' + inner + "</div>";
+      }
+
+      function render() {
+        var today = todayLocal();
+        var loans = state.loans;
+        var derived = {};
+        loans.forEach(function (loan) { derived[loan.id] = derive(loan, today); });
+
+        $("company-name").textContent = state.company.name;
+        $("company-cnpj").textContent = "CNPJ " + state.company.cnpj + " • empréstimo pessoal";
+
+        var t = { aReceber: 0, atrasado: 0, atrasadosClientes: 0, emprestado: 0, recebido: 0, lucro: 0, ativos: 0, parcelasAbertas: 0, aguardandoCount: 0, aguardandoValor: 0, taxasRecebidas: 0, creditoLiberado: 0 };
+        loans.forEach(function (loan) {
+          var d = derived[loan.id];
+          t.emprestado += loan.principalCents;
+          if (loan.stage === "aguardando_taxa") { t.aguardandoCount++; t.aguardandoValor += loan.feeCents; }
+          else t.taxasRecebidas += loan.feeCents;
+          if (loan.stage === "liberado") {
+            t.creditoLiberado += loan.principalCents;
+            t.aReceber += d.remainingCents;
+            t.atrasado += d.overdueCents;
+            if (d.overdueCount > 0) t.atrasadosClientes++;
+            t.recebido += d.paidCents;
+            t.lucro += d.totalCents - loan.principalCents;
+            if (d.status !== "quitado") t.ativos++;
+            t.parcelasAbertas += loan.installmentsCount - d.paidCount;
+          }
+        });
+
+        $("hero-amount").textContent = brl(t.aReceber);
+        $("hero-sub").textContent = t.parcelasAbertas + (t.parcelasAbertas === 1 ? " parcela em aberto" : " parcelas em aberto") +
+          " • " + t.ativos + (t.ativos === 1 ? " cliente pagando" : " clientes pagando");
+        $("hero-alert").innerHTML = t.atrasado > 0
+          ? '<button type="button" class="overdue-alert tnum" data-action="filter" data-filter="atrasado">' + ICON.alert +
+            "<span>" + esc(brl(t.atrasado) + " atrasado de " + t.atrasadosClientes + (t.atrasadosClientes === 1 ? " cliente" : " clientes") + " — tocar pra ver quem é") + "</span></button>"
+          : "";
+
+        $("stats-1").innerHTML =
+          statCard(ICON.clock, "Aguardando taxa", t.aguardandoCount + (t.aguardandoCount === 1 ? " cliente" : " clientes"), brl(t.aguardandoValor) + " em taxas", "aguardando-taxa") +
+          statCard(ICON.receipt, "Taxas recebidas", brl(t.taxasRecebidas)) +
+          statCard(ICON.handcoins, "Crédito liberado", brl(t.creditoLiberado));
+        $("stats-2").innerHTML =
+          statCard(ICON.wallet, "Total emprestado", brl(t.emprestado)) +
+          statCard(ICON.piggy, "Já recebido", brl(t.recebido)) +
+          statCard(ICON.trend, "Lucro previsto", brl(t.lucro));
+
+        var counts = { todos: loans.length, "aguardando-taxa": 0, "taxa-paga": 0, atrasado: 0, hoje: 0, "em-dia": 0, quitado: 0 };
+        loans.forEach(function (loan) { counts[derived[loan.id].status]++; });
+        var filterDefs = [["todos", "Todos"], ["aguardando-taxa", "Aguardando taxa"], ["taxa-paga", "Taxa paga"], ["atrasado", "Atrasados"], ["hoje", "Vence hoje"], ["em-dia", "Em dia"], ["quitado", "Quitados"]];
+        $("filters").innerHTML = filterDefs.map(function (def) {
+          return '<button type="button" class="chip tnum" data-action="filter" data-filter="' + def[0] + '" aria-pressed="' + (ui.filter === def[0]) + '">' + esc(def[1]) + " (" + counts[def[0]] + ")</button>";
+        }).join("");
+
+        var order = { atrasado: 0, hoje: 1, "aguardando-taxa": 2, "taxa-paga": 3, "em-dia": 4, quitado: 5 };
+        var term = ui.search.trim().toLowerCase();
+        var visible = loans.filter(function (loan) {
+          var d = derived[loan.id];
+          if (ui.filter !== "todos" && d.status !== ui.filter) return false;
+          if (term && loan.clientName.toLowerCase().indexOf(term) === -1) return false;
+          return true;
+        }).sort(function (a, b) {
+          var da = derived[a.id], db = derived[b.id];
+          if (order[da.status] !== order[db.status]) return order[da.status] - order[db.status];
+          var na = da.next ? da.next.dueDate : "9999-99-99";
+          var nb = db.next ? db.next.dueDate : "9999-99-99";
+          return na < nb ? -1 : na > nb ? 1 : 0;
+        });
+
+        if (visible.length === 0) {
+          $("list").innerHTML = '<div class="empty"><p>Nenhum empréstimo aqui.</p><p class="hint">' +
+            (loans.length === 0 ? "Cadastra o primeiro empréstimo no botão acima." : "Tenta outro filtro ou outra busca.") + "</p></div>";
+          return;
+        }
+        $("list").innerHTML = visible.map(function (loan) {
+          return loanCard(loan, derived[loan.id], today);
+        }).join("");
+      }
+
+      function loanCard(loan, d, today) {
+        var meta = STATUS_META[d.status];
+        var parcela = loan.installments.length ? loan.installments[0].amountCents : 0;
+        var progress = d.totalCents > 0 ? Math.round((d.paidCents / d.totalCents) * 100) : 0;
+        var wa = whatsappLink(loan, d, today);
+        var expanded = ui.expandedId === loan.id;
+        var stageNames = ["Aguardando taxa", "Taxa paga", "Crédito liberado"];
+
+        var steps = stageNames.map(function (label, idx) {
+          var reached = STAGE_ORDER[loan.stage] >= idx;
+          return '<div class="step' + (reached ? " reached" : "") + '"><span class="dot" aria-hidden="true">' +
+            (reached ? ICON.checkSm : (idx + 1)) + '</span><span class="sname">' + esc(label) + "</span></div>";
+        }).join("");
+
+        var actions = "";
+        if (loan.stage === "aguardando_taxa") {
+          actions += '<button type="button" class="btn btn-accent" data-action="advance" data-id="' + loan.id + '" data-to="taxa_paga" aria-label="' + esc("Marcar taxa de " + brl(loan.feeCents) + " de " + loan.clientName + " como paga") + '">' + ICON.check + "Taxa paga</button>";
+        }
+        if (loan.stage === "taxa_paga") {
+          actions += '<button type="button" class="btn btn-accent" data-action="advance" data-id="' + loan.id + '" data-to="liberado" aria-label="' + esc("Liberar crédito de " + brl(loan.principalCents) + " para " + loan.clientName) + '">' + ICON.handcoins + "Liberar crédito</button>";
+        }
+        if (wa) {
+          var waLabel = loan.stage === "aguardando_taxa" ? "Cobrar taxa" : loan.stage === "taxa_paga" ? "Avisar no WhatsApp" : "Cobrar no WhatsApp";
+          var waAria = loan.stage === "aguardando_taxa" ? "Cobrar taxa de " + loan.clientName + " no WhatsApp" : "Falar com " + loan.clientName + " no WhatsApp";
+          actions += '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noreferrer" aria-label="' + esc(waAria) + '">' + ICON.msg + esc(waLabel) + "</a>";
+        }
+        actions += '<button type="button" class="btn btn-outline" data-action="toggle" data-id="' + loan.id + '" aria-expanded="' + expanded + '">Detalhes' + ICON.chevron + "</button>";
+
+        var html = '<article class="card">' +
+          '<div class="card-head">' +
+            '<div class="avatar" aria-hidden="true">' + esc(initials(loan.clientName)) + "</div>" +
+            '<div class="who"><div class="row"><h2>' + esc(loan.clientName) + '</h2>' +
+            '<span class="status ' + meta.cls + '">' + esc(meta.label) + "</span></div>" +
+            '<p class="meta tnum">Empréstimo de ' + esc(brl(loan.principalCents)) + " • " + loan.installmentsCount + "x de " + esc(brl(parcela)) + " " + esc(FREQ_LABEL[loan.frequency]) + " • juros de " + esc(loan.interestPercent) + "% • taxa de " + esc(brl(loan.feeCents)) + "</p></div>" +
+            '<div class="total"><p class="tlabel">' + (loan.stage === "liberado" ? "Falta" : "Total") + '</p><p class="tvalue tnum">' + esc(brl(loan.stage === "liberado" ? d.remainingCents : d.totalCents)) + "</p></div>" +
+          "</div>" +
+          '<div class="steps" aria-label="Etapas do empréstimo">' + steps + "</div>";
+
+        if (loan.stage === "liberado") {
+          html += '<div class="progress" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc("Progresso de pagamento de " + loan.clientName) + '"><div class="' + (d.status === "atrasado" ? "late" : "") + '" style="width:' + progress + '%"></div></div>';
+        }
+        html += '<p class="stage-line tnum">' + ICON.calendar + "<span>" +
+          (loan.stage === "liberado" ? d.paidCount + "/" + loan.installmentsCount + " parcelas pagas • " : "") +
+          esc(stageLabel(loan, d, today)) + "</span></p>" +
+          '<div class="actions">' + actions + "</div>";
+
+        if (expanded) html += loanDetails(loan, d, today);
+        html += "</article>";
+        return html;
+      }
+
+      function loanDetails(loan, d, today) {
+        var parcela = loan.installments.length ? loan.installments[0].amountCents : 0;
+        var rows = [
+          ["Empresa", state.company.name],
+          ["CNPJ", state.company.cnpj],
+          ["Valor do empréstimo", brl(loan.principalCents)],
+          ["Taxa de liberação", brl(loan.feeCents) + (loan.stage === "aguardando_taxa" ? " (aguardando pagamento)" : " (paga)")],
+          ["Juros", loan.interestPercent + "%"],
+          ["Parcelas", loan.installmentsCount + "x de " + brl(parcela) + " " + FREQ_LABEL[loan.frequency]],
+          ["Total das parcelas", brl(d.totalCents)],
+          ["Custo total (parcelas + taxa)", brl(d.totalCents + loan.feeCents)],
+          ["Primeiro vencimento", fmtDate(loan.firstDueDate)],
+          ["Taxa paga em", fmtDateTime(loan.feePaidAt)],
+          ["Crédito liberado em", fmtDateTime(loan.releasedAt)]
+        ];
+        if (loan.whatsapp) rows.push(["WhatsApp", loan.whatsapp]);
+        if (loan.note) rows.push(["Observação", loan.note]);
+
+        var html = '<div class="details"><h3>' + ICON.file + "Transparência do empréstimo</h3><dl class=\"tnum\">" +
+          rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>";
+
+        html += '<div class="records"><h3>' + ICON.receipt + "Recibo da taxa e contrato</h3>" +
+          '<div class="grid">' +
+            '<div><label for="receipt-' + loan.id + '">Nº do recibo/comprovante da taxa</label>' +
+            '<input id="receipt-' + loan.id + '" type="text" placeholder="Ex.: REC-1001" value="' + esc(loan.feeReceipt) + '" autocomplete="off" /></div>' +
+            '<div><label for="contract-' + loan.id + '">Nº do contrato</label>' +
+            '<input id="contract-' + loan.id + '" type="text" placeholder="Ex.: CTR-2026-001" value="' + esc(loan.contractNumber) + '" autocomplete="off" /></div>' +
+          "</div>" +
+          '<button type="button" class="save" data-action="save-records" data-id="' + loan.id + '">Salvar recibo e contrato</button></div>';
+
+        html += '<h3 style="margin-top:1rem">Parcelas</h3>';
+        if (loan.stage !== "liberado") {
+          html += '<p style="margin:.35rem 0 0;font-size:.875rem;color:var(--dim)">As parcelas começam a valer depois que o crédito for liberado.</p>';
+        }
+        html += '<ul class="installments">' + loan.installments.map(function (inst) {
+          var paid = Boolean(inst.paidAt);
+          var overdue = loan.stage === "liberado" && !paid && inst.dueDate < today;
+          var dueToday = loan.stage === "liberado" && !paid && inst.dueDate === today;
+          var stateText, stateCls = "";
+          if (paid) { stateText = "Paga"; stateCls = "paid"; }
+          else if (loan.stage !== "liberado") stateText = "Aguardando liberação";
+          else if (overdue) { var dd = diffDays(inst.dueDate, today); stateText = "Atrasada há " + dd + (dd === 1 ? " dia" : " dias"); stateCls = "late"; }
+          else if (dueToday) { stateText = "Vence hoje"; stateCls = "today"; }
+          else stateText = "Em aberto";
+          var btn = "";
+          if (loan.stage === "liberado") {
+            btn = paid
+              ? '<button type="button" class="btn-undo" data-action="toggle-paid" data-id="' + loan.id + '" data-inst="' + inst.id + '" data-paid="0" aria-label="' + esc("Desfazer baixa da parcela " + inst.number + " de " + loan.clientName) + '">' + ICON.undo + "Desfazer</button>"
+              : '<button type="button" class="btn-baixa" data-action="toggle-paid" data-id="' + loan.id + '" data-inst="' + inst.id + '" data-paid="1" aria-label="' + esc("Dar baixa na parcela " + inst.number + " de " + loan.clientName) + '">' + ICON.check + "Dar baixa</button>";
+          }
+          return "<li>" +
+            '<span class="inst-dot ' + (paid ? "paid" : overdue ? "late" : "") + '" aria-hidden="true">' + (paid ? ICON.check : inst.number) + "</span>" +
+            '<div class="inst-info"><p class="ivalue tnum">' + esc(brl(inst.amountCents)) + " <span>• vence " + esc(fmtDate(inst.dueDate)) + '</span></p>' +
+            '<p class="istate ' + stateCls + '">' + esc(stateText) + "</p></div>" + btn + "</li>";
+        }).join("") + "</ul>";
+
+        html += '<button type="button" class="btn-delete" data-action="delete" data-id="' + loan.id + '">' + ICON.trash + "Excluir empréstimo</button></div>";
+        return html;
+      }
+
+      /* ---------- avisos e modais ---------- */
+      var noticeTimer = null;
+      function showNotice(text) {
+        var el = $("notice");
+        el.textContent = text;
+        el.hidden = false;
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () { el.hidden = true; }, 6000);
+      }
+      function openOverlay(id) { $(id).hidden = false; }
+      function closeOverlay(el) { el.hidden = true; }
+
+      var confirmCallback = null;
+      function askConfirm(title, body, actionLabel, onConfirm) {
+        $("confirm-title").textContent = title;
+        $("confirm-body").textContent = body;
+        $("confirm-ok").textContent = actionLabel;
+        confirmCallback = onConfirm;
+        openOverlay("overlay-confirm");
+      }
+
+      function findLoan(id) {
+        for (var i = 0; i < state.loans.length; i++) if (state.loans[i].id === id) return state.loans[i];
+        return null;
+      }
+
+      /* ---------- ações ---------- */
+      document.addEventListener("click", function (event) {
+        var closeBtn = event.target.closest("[data-close]");
+        if (closeBtn) { closeOverlay(closeBtn.closest(".overlay")); return; }
+        if (event.target.classList && event.target.classList.contains("overlay")) {
+          closeOverlay(event.target);
+          return;
+        }
+        var btn = event.target.closest("[data-action]");
+        if (!btn) return;
+        var action = btn.getAttribute("data-action");
+        var id = Number(btn.getAttribute("data-id"));
+
+        if (action === "filter") {
+          ui.filter = btn.getAttribute("data-filter");
+          render();
+        } else if (action === "toggle") {
+          ui.expandedId = ui.expandedId === id ? null : id;
+          render();
+        } else if (action === "advance") {
+          var loan = findLoan(id);
+          if (!loan) return;
+          var to = btn.getAttribute("data-to");
+          if (to === "taxa_paga" && loan.stage === "aguardando_taxa") {
+            loan.stage = "taxa_paga";
+            loan.feePaidAt = new Date().toISOString();
+            saveState(); render();
+            showNotice("Taxa marcada como paga. Agora é só liberar o crédito.");
+          } else if (to === "liberado" && loan.stage === "taxa_paga") {
+            loan.stage = "liberado";
+            loan.releasedAt = new Date().toISOString();
+            saveState(); render();
+            showNotice("Crédito liberado! As parcelas já estão valendo.");
+          }
+        } else if (action === "toggle-paid") {
+          var loan2 = findLoan(id);
+          if (!loan2) return;
+          var instId = Number(btn.getAttribute("data-inst"));
+          var paid = btn.getAttribute("data-paid") === "1";
+          loan2.installments.forEach(function (inst) {
+            if (inst.id === instId) inst.paidAt = paid ? new Date().toISOString() : null;
+          });
+          saveState(); render();
+          showNotice(paid ? "Parcela baixada como paga." : "Baixa desfeita.");
+        } else if (action === "save-records") {
+          var loan3 = findLoan(id);
+          if (!loan3) return;
+          loan3.feeReceipt = $("receipt-" + id).value.trim();
+          loan3.contractNumber = $("contract-" + id).value.trim();
+          saveState(); render();
+          showNotice("Recibo e contrato registrados.");
+        } else if (action === "delete") {
+          var loan4 = findLoan(id);
+          if (!loan4) return;
+          askConfirm(
+            "Excluir " + loan4.clientName + "?",
+            "O empréstimo e todas as parcelas dele serão apagados do painel.",
+            "Excluir",
+            function () {
+              state.loans = state.loans.filter(function (l) { return l.id !== id; });
+              if (ui.expandedId === id) ui.expandedId = null;
+              saveState(); render();
+              showNotice("Empréstimo excluído.");
+            }
+          );
+        }
+      });
+
+      $("confirm-cancel").addEventListener("click", function () { closeOverlay($("overlay-confirm")); });
+      $("confirm-ok").addEventListener("click", function () {
+        closeOverlay($("overlay-confirm"));
+        if (confirmCallback) confirmCallback();
+        confirmCallback = null;
+      });
+
+      $("btn-restore").addEventListener("click", function () {
+        askConfirm(
+          "Restaurar exemplo?",
+          "Isso apaga tudo que foi mexido neste aparelho e volta pros clientes e dados de empresa de demonstração.",
+          "Restaurar",
+          function () {
+            state = seedState();
+            ui.filter = "todos"; ui.search = ""; ui.expandedId = null;
+            $("search").value = "";
+            saveState(); render();
+            showNotice("Exemplo restaurado com os dados de demonstração.");
+          }
+        );
+      });
+
+      $("search").addEventListener("input", function (event) {
+        ui.search = event.target.value;
+        render();
+      });
+
+      /* ---------- empresa ---------- */
+      $("btn-company").addEventListener("click", function () {
+        $("c-name").value = state.company.name;
+        $("c-cnpj").value = state.company.cnpj;
+        $("e-company").hidden = true;
+        openOverlay("overlay-company");
+      });
+      $("form-company").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = $("c-name").value.trim();
+        var cnpj = $("c-cnpj").value.trim();
+        var err = $("e-company");
+        if (name.length < 2) { err.textContent = "Coloca o nome da empresa."; err.hidden = false; return; }
+        if (cnpj.length < 5) { err.textContent = "Coloca o CNPJ da empresa."; err.hidden = false; return; }
+        state.company = { name: name, cnpj: cnpj };
+        saveState(); render();
+        closeOverlay($("overlay-company"));
+        showNotice("Dados da empresa atualizados.");
+      });
+
+      /* ---------- novo empréstimo ---------- */
+      function updatePreview() {
+        var principal = parseNumber($("f-principal").value);
+        var interest = parseNumber($("f-interest").value);
+        var count = Number($("f-count").value);
+        var box = $("new-preview");
+        if (!(principal > 0) || !(interest >= 0) || !(count >= 1)) { box.hidden = true; return; }
+        var total = principal * (1 + interest / 100);
+        var parcela = total / count;
+        box.innerHTML =
+          "Cliente recebe <strong>" + esc(brl(Math.round(principal * 100))) + "</strong> depois de pagar a taxa de <strong>" + esc(brl(ui.fee * 100)) + "</strong>.<br />" +
+          "Paga <strong>" + count + "x de " + esc(brl(Math.round(parcela * 100))) + "</strong> " + esc(FREQ_LABEL[$("f-frequency").value]) + " = <strong>" + esc(brl(Math.round(total * 100))) + "</strong> no total.<br />" +
+          "Custo total com a taxa: <strong>" + esc(brl(Math.round(total * 100) + ui.fee * 100)) + "</strong>.";
+        box.hidden = false;
+      }
+
+      $("btn-new").addEventListener("click", function () {
+        $("new-intro").innerHTML = esc(state.company.name) + " • CNPJ " + esc(state.company.cnpj) +
+          ". O empréstimo começa como <strong>aguardando taxa</strong>: o crédito só é liberado depois que o cliente pagar a taxa de liberação.";
+        var d = new Date();
+        d.setDate(d.getDate() + 30);
+        $("f-firstdue").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        updatePreview();
+        openOverlay("overlay-new");
+      });
+
+      document.querySelectorAll(".fee-opt").forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          ui.fee = Number(opt.getAttribute("data-fee"));
+          document.querySelectorAll(".fee-opt").forEach(function (o) {
+            o.setAttribute("aria-checked", String(Number(o.getAttribute("data-fee")) === ui.fee));
+          });
+          updatePreview();
+        });
+      });
+      ["f-principal", "f-interest", "f-count", "f-frequency"].forEach(function (fid) {
+        $(fid).addEventListener("input", updatePreview);
+        $(fid).addEventListener("change", updatePreview);
+      });
+
+      function setError(id, message) {
+        var el = $(id);
+        if (message) { el.textContent = message; el.hidden = false; }
+        else el.hidden = true;
+        return !message;
+      }
+
+      $("form-new").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var clientName = $("f-name").value.trim();
+        var principal = parseNumber($("f-principal").value);
+        var interest = parseNumber($("f-interest").value);
+        var count = Number($("f-count").value);
+        var firstDue = $("f-firstdue").value;
+        var ok = true;
+        ok = setError("e-name", clientName.length < 2 ? "Coloca o nome do cliente." : "") && ok;
+        ok = setError("e-principal", !(principal >= 1) ? "Coloca o valor do empréstimo." : "") && ok;
+        ok = setError("e-interest", !(interest >= 0 && interest <= 500) ? "Juros entre 0% e 500%." : "") && ok;
+        ok = setError("e-count", !(Number.isInteger(count) && count >= 1 && count <= 60) ? "De 1 a 60 parcelas." : "") && ok;
+        ok = setError("e-firstdue", !/^\d{4}-\d{2}-\d{2}$/.test(firstDue) ? "Escolhe a data do primeiro vencimento." : "") && ok;
+        if (!ok) return;
+
+        var loan = buildLoan(state.nextId, {
+          clientName: clientName,
+          whatsapp: $("f-whats").value.trim(),
+          principalCents: Math.round(principal * 100),
+          interestPercent: interest,
+          installmentsCount: count,
+          frequency: $("f-frequency").value,
+          firstDueDate: firstDue,
+          note: $("f-note").value.trim(),
+          feeCents: ui.fee * 100,
+          stage: "aguardando_taxa",
+          feeReceipt: "",
+          contractNumber: "",
+          paidCount: 0
+        }, todayLocal());
+        state.nextId++;
+        state.loans.push(loan);
+        saveState();
+        closeOverlay($("overlay-new"));
+        event.target.reset();
+        $("f-interest").value = "30";
+        $("f-count").value = "5";
+        ui.filter = "todos";
+        render();
+        showNotice("Empréstimo cadastrado como aguardando taxa. Quando o cliente pagar a taxa, marca aqui.");
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          document.querySelectorAll(".overlay:not([hidden])").forEach(function (el) { el.hidden = true; });
+        }
+      });
+
+      /* ---------- elementos fixos ---------- */
+      $("btn-restore").innerHTML = ICON.restore + "Restaurar";
+      $("company-icon").innerHTML = ICON.building;
+      $("btn-company").innerHTML = ICON.pencil + "Editar";
+      $("hero-label").innerHTML = ICON.wallet + "Total a receber (crédito liberado)";
+      $("btn-new").innerHTML = ICON.plus + "Novo empréstimo";
+      $("search-icon").innerHTML = ICON.search;
+      document.querySelectorAll("[data-close]").forEach(function (btn) { btn.innerHTML = ICON.x; });
+
+      render();
+    </script>
+  </body>
+</html>

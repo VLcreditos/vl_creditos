@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>VL Empréstimos — Pedir empréstimo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f0; --surface:#ffffff; --surface2:#f4f8f5; --ink:#10231b; --muted:#5b6f64;
+  --line:#dce6df; --brand:#0a3d2b; --brand2:#0e5c3f; --accent:#c9f16f; --accent-ink:#173b0d;
+  --gold:#e8b64c; --danger:#b3261e; --ok:#0e7a45; --shadow:0 18px 45px rgba(10,61,43,.14);
+  --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1712;--surface:#14231b;--surface2:#182a20;--ink:#edf5ef;--muted:#a7bcb0;--line:#294034;--shadow:0 18px 45px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,summary{font:inherit}
+button,[role=button],summary{min-height:40px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* Header / hero */
+.hero{background:radial-gradient(900px 480px at 85% -10%,#177a52 0%,transparent 55%),linear-gradient(160deg,#082e20,#0a3d2b 55%,#0d5138);color:#f2f8f3;padding:22px 0 118px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;bottom:-150px;width:340px;height:340px;border:1px solid rgba(201,241,111,.25);border-radius:50%;box-shadow:0 0 0 46px rgba(201,241,111,.05),0 0 0 96px rgba(201,241,111,.04)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-family:Sora,sans-serif;font-weight:800;font-size:1.06rem;letter-spacing:-.01em}
+.mark{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.95rem;font-weight:800;flex:none}
+.brand small{display:block;font-family:Manrope,sans-serif;font-weight:600;font-size:.72rem;color:#b9d6c4;letter-spacing:.02em}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 13px;font-size:.8rem;font-weight:700;color:#e6f3ea;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.hero-grid{position:relative;z-index:2;display:grid;gap:26px;margin-top:44px}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-family:Sora,sans-serif;font-size:clamp(2.15rem,6vw,3.7rem);line-height:1.04;letter-spacing:-.03em;margin:0;max-width:13ch}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{color:#cfe3d6;font-size:1.05rem;line-height:1.6;max-width:52ch;margin:18px 0 0}
+.hero-points{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:24px;font-weight:700;font-size:.92rem}
+.hero-points span{display:inline-flex;gap:8px;align-items:center}
+.hero-points svg{color:var(--accent);flex:none}
+
+/* Simulator card */
+.sim{margin-top:-88px;position:relative;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:24px}
+.sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.sim-head h2{font-family:Sora,sans-serif;font-size:1.35rem;margin:0;letter-spacing:-.02em}
+.sim-head p{margin:5px 0 0;color:var(--muted);font-size:.92rem}
+.badge{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:800;color:var(--brand2)}
+@media (prefers-color-scheme:dark){.badge{color:var(--accent)}}
+.sim-grid{display:grid;gap:26px;margin-top:24px}
+label.flabel{display:block;font-weight:800;font-size:.9rem;margin-bottom:10px}
+.amount-row{display:flex;align-items:center;gap:12px}
+.amount-box{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:4px 14px;flex:1}
+.amount-box span{font-weight:800;color:var(--muted)}
+.amount-box input{border:0;background:transparent;color:var(--ink);font-family:Sora,sans-serif;font-size:1.5rem;font-weight:800;width:100%;min-height:48px;outline:none}
+.amount-box:focus-within{border-color:var(--brand2)}
+input[type=range]{width:100%;accent-color:var(--brand2);height:40px;margin:6px 0 0;cursor:pointer}
+.range-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:800;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.term{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:11px 6px;font-weight:800;cursor:pointer;line-height:1.25}
+.term small{display:block;font-weight:600;color:var(--muted);font-size:.74rem;margin-top:2px}
+.term[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.term[aria-pressed=true] small{color:#cfe3d6}
+
+/* Summary */
+.summary{background:var(--brand);color:#eef7f0;border-radius:20px;padding:22px}
+.summary .s-label{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a9cdb6;margin:0}
+.installment{font-family:Sora,sans-serif;font-size:clamp(1.9rem,5vw,2.5rem);font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.installment small{font-size:1rem;color:#cfe3d6;font-weight:700}
+.s-rows{margin-top:18px;border-top:1px solid rgba(255,255,255,.18)}
+.s-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:.94rem}
+.s-row span{color:#c3dccb}
+.s-row b{text-align:right;white-space:nowrap}
+.s-row.fee b{color:var(--accent)}
+.s-row.total{border-bottom:0;font-size:1.02rem}
+.s-row.total span{color:#fff;font-weight:800}
+.s-note{font-size:.82rem;line-height:1.55;color:#b9d6c4;margin:12px 0 0}
+
+/* Form */
+.request{margin-top:28px;border-top:1px solid var(--line);padding-top:26px}
+.request h3{font-family:Sora,sans-serif;font-size:1.12rem;margin:0 0 4px}
+.request>p{color:var(--muted);margin:0 0 18px;font-size:.94rem;line-height:1.55}
+.fields{display:grid;gap:14px}
+.field label{display:block;font-weight:800;font-size:.88rem;margin-bottom:7px}
+.field input,.field select{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 14px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--brand2)}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:6px}
+.field .err{display:none;color:var(--danger);font-size:.83rem;font-weight:700;margin-top:6px}
+.field.invalid input{border-color:var(--danger)}
+.field.invalid .err{display:block}
+.consent{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-top:16px;cursor:pointer;line-height:1.55;font-size:.92rem}
+.consent input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--brand2)}
+.consent.invalid{border-color:var(--danger)}
+.cta{width:100%;margin-top:16px;border:0;border-radius:16px;background:#1faa55;color:#fff;font-weight:800;font-size:1.05rem;padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px}
+.cta:hover{background:#178a44}
+.cta-note{text-align:center;color:var(--muted);font-size:.83rem;margin:11px 0 0;line-height:1.5}
+.sent{display:none;margin-top:16px;border:1px solid #bfe3cd;background:#eaf7ef;color:#0c4a2a;border-radius:16px;padding:16px;line-height:1.55;font-size:.94rem}
+@media (prefers-color-scheme:dark){.sent{background:#123324;color:#c9ecd6;border-color:#245c3c}}
+.sent.show{display:block}
+.sent b{display:block;margin-bottom:3px}
+
+/* Sections */
+section.block{padding:52px 0 6px}
+h2.sec{font-family:Sora,sans-serif;font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.025em;margin:0 0 8px}
+.sec-lead{color:var(--muted);line-height:1.6;margin:0 0 26px;max-width:62ch}
+.steps{display:grid;gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.step .num{width:38px;height:38px;border-radius:12px;background:var(--brand);color:var(--accent);font-family:Sora,sans-serif;font-weight:800;display:grid;place-items:center;margin-bottom:14px}
+.step h3{margin:0 0 7px;font-size:1.02rem}
+.step p{margin:0;color:var(--muted);line-height:1.6;font-size:.94rem}
+.fee-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:26px;display:grid;gap:22px}
+.fee-amounts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fee-box{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:18px}
+.fee-box .v{font-family:Sora,sans-serif;font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.fee-box p{margin:5px 0 0;color:var(--muted);font-size:.88rem;line-height:1.5}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.checks li{display:flex;gap:11px;line-height:1.55;font-size:.96rem}
+.checks svg{flex:none;color:var(--ok);margin-top:2px}
+.warn{display:flex;gap:12px;background:#fdf3e0;border:1px solid #f0dcb2;color:#5c430c;border-radius:16px;padding:16px;line-height:1.6;font-size:.93rem}
+@media (prefers-color-scheme:dark){.warn{background:#33270e;border-color:#5c4a1c;color:#f0dcb2}}
+.warn svg{flex:none;margin-top:2px}
+.faq{display:grid;gap:11px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;color:var(--brand2);flex:none}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--muted);line-height:1.65;font-size:.95rem}
+
+footer{margin-top:56px;background:var(--brand);color:#cfe3d6;padding:36px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot-grid{display:grid;gap:22px}
+footer .brand{color:#fff}
+footer p{margin:0;line-height:1.65;font-size:.9rem;max-width:68ch}
+footer .company{font-weight:800;color:#fff}
+.demo{margin-top:8px;border:1px dashed rgba(255,255,255,.4);border-radius:16px;padding:4px 16px;background:rgba(255,255,255,.06);color:#e6f3ea}
+.demo summary{color:#fff}
+.demo summary::after{color:var(--accent)}
+.demo p{margin-bottom:14px}
+.demo-fields{display:grid;gap:12px;padding-bottom:18px}
+.demo-fields label{font-size:.83rem;font-weight:800;color:#cfe3d6;display:block}
+.demo-fields input{width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;padding:11px 13px;outline:none}
+.demo-fields input:focus{border-color:var(--accent)}
+
+@media (min-width:820px){
+  .hero-grid{grid-template-columns:1.15fr .85fr;align-items:end}
+  .sim{padding:32px}
+  .sim-grid{grid-template-columns:1.1fr .9fr;gap:34px}
+  .fields{grid-template-columns:1fr 1fr}
+  .field.wide{grid-column:1/-1}
+  .steps{grid-template-columns:repeat(4,1fr)}
+  .fee-card{grid-template-columns:1fr 1fr;padding:32px}
+  .demo-fields{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:480px){
+  .pill{display:none}
+  .sim{padding:20px 16px}
+  .fee-amounts{grid-template-columns:1fr 1fr}
+  .fee-box .v{font-size:1.45rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">VL</div>
+        <div><span data-company>VL Empréstimos</span><small>Empréstimo pessoal</small></div>
+      </div>
+      <span class="pill"><i></i> Atendimento pelo WhatsApp</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Simule antes de pedir</p>
+        <h1>Empréstimo pessoal, <em>sem letra miúda.</em></h1>
+        <p class="lead">Veja o valor da parcela, o custo total e a taxa de liberação antes de enviar sua solicitação. A aprovação depende de análise — ninguém aqui promete crédito garantido.</p>
+        <div class="hero-points">
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Custo total na tela</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Contrato e recibo</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Sem pedir senha</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Simulator -->
+  <div class="sim" id="simulador">
+    <div class="sim-head">
+      <div>
+        <h2>Quanto você precisa?</h2>
+        <p>Arraste, escolha as parcelas e confira tudo antes de enviar.</p>
+      </div>
+      <span class="badge">Simulação sem compromisso</span>
+    </div>
+
+    <div class="sim-grid">
+      <div>
+        <label class="flabel" for="amountInput">Valor do empréstimo</label>
+        <div class="amount-box">
+          <span>R$</span>
+          <input id="amountInput" type="text" inputmode="numeric" value="2.000" aria-label="Valor do empréstimo em reais">
+        </div>
+        <input id="amountRange" type="range" min="300" max="10000" step="100" value="2000" aria-label="Valor do empréstimo">
+        <div class="range-scale"><span>R$ 300</span><span>R$ 10.000</span></div>
+        <div class="chips" id="amountChips" role="group" aria-label="Valores rápidos"></div>
+
+        <label class="flabel" style="margin-top:26px">Em quantas parcelas?</label>
+        <div class="terms" id="termOptions" role="group" aria-label="Número de parcelas"></div>
+        <p class="hint" style="color:var(--muted);font-size:.83rem;line-height:1.55;margin:14px 0 0">
+          Simulação com juros de exemplo de <b id="rateLabel">4,99% ao mês</b>. A taxa final, o valor aprovado e o prazo são confirmados na proposta formal, depois da análise.
+        </p>
+      </div>
+
+      <div class="summary" aria-live="polite">
+        <p class="s-label">Você pagaria</p>
+        <p class="installment"><span id="installmentValue">R$ 0,00</span> <small id="installmentCount">× 12</small></p>
+        <div class="s-rows">
+          <div class="s-row"><span>Valor solicitado</span><b id="sumAmount">—</b></div>
+          <div class="s-row"><span>Total das parcelas</span><b id="sumInstallments">—</b></div>
+          <div class="s-row"><span>Juros no período</span><b id="sumInterest">—</b></div>
+          <div class="s-row fee"><span>Taxa de liberação (única)</span><b id="sumFee">—</b></div>
+          <div class="s-row total"><span>Custo total</span><b id="sumTotal">—</b></div>
+        </div>
+        <p class="s-note" id="feeNote"></p>
+      </div>
+    </div>
+
+    <!-- Request form -->
+    <form class="request" id="requestForm" novalidate>
+      <h3>Enviar solicitação</h3>
+      <p>Só nome e WhatsApp para a equipe retornar com a análise. Nesta etapa <b>não pedimos CPF, senha nem dados bancários</b> — qualquer documento é solicitado depois, pelos canais oficiais da empresa.</p>
+      <div class="fields">
+        <div class="field" id="fieldName">
+          <label for="clientName">Seu nome completo</label>
+          <input id="clientName" type="text" autocomplete="name" placeholder="Ex.: Maria da Silva">
+          <p class="err">Informe seu nome para a equipe saber com quem falar.</p>
+        </div>
+        <div class="field" id="fieldPhone">
+          <label for="clientPhone">Seu WhatsApp (com DDD)</label>
+          <input id="clientPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(71) 99999-9999">
+          <p class="err">Informe um WhatsApp válido com DDD.</p>
+        </div>
+        <div class="field wide">
+          <label for="purpose">Para que é o empréstimo? <span style="color:var(--muted);font-weight:600">(opcional)</span></label>
+          <select id="purpose">
+            <option value="">Prefiro não dizer agora</option>
+            <option>Quitar dívidas</option>
+            <option>Reforma ou conserto</option>
+            <option>Saúde</option>
+            <option>Negócio próprio</option>
+            <option>Outro motivo</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="consent" id="consentBox">
+        <input type="checkbox" id="consent" aria-label="Confirmo que entendi a taxa de liberação e que a aprovação depende de análise">
+        <span id="consentText">Entendi que a aprovação depende de análise, que esta simulação não é uma promessa de crédito e que existe uma taxa de liberação, cobrada somente após a aprovação, com contrato e recibo.</span>
+      </label>
+
+      <button class="cta" type="submit">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35ZM12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97.99-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.89 9.88Zm8.42-18.3A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41Z"/></svg>
+        Enviar solicitação pelo WhatsApp
+      </button>
+      <p class="cta-note">Ao enviar, abre o WhatsApp com a simulação já preenchida. Você revisa a mensagem antes de mandar.</p>
+
+      <div class="sent" id="sentBox" role="status">
+        <b>Solicitação preparada.</b>
+        <span id="sentText">Confira a mensagem no WhatsApp e toque em enviar. A equipe retorna com o resultado da análise e, se aprovado, a proposta formal com contrato.</span>
+      </div>
+    </form>
+  </div>
+
+  <!-- How it works -->
+  <section class="block">
+    <h2 class="sec">Como funciona</h2>
+    <p class="sec-lead">Quatro etapas, nesta ordem. Nenhum pagamento é pedido antes da proposta formal.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Você simula e envia</h3><p>Escolhe valor e parcelas, vê o custo total e envia nome e WhatsApp. Sem compromisso.</p></div>
+      <div class="step"><div class="num">2</div><h3>Análise da solicitação</h3><p>A equipe avalia seu pedido e retorna pelo WhatsApp. A aprovação não é garantida.</p></div>
+      <div class="step"><div class="num">3</div><h3>Proposta e contrato</h3><p>Se aprovado, você recebe a proposta formal: valor, parcelas, juros, taxa de liberação e condições — tudo em contrato, antes de pagar qualquer coisa.</p></div>
+      <div class="step"><div class="num">4</div><h3>Taxa, recibo e liberação</h3><p>Com o contrato assinado, a taxa de liberação é paga com recibo emitido pela empresa e o crédito é liberado no prazo previsto em contrato.</p></div>
+    </div>
+  </section>
+
+  <!-- Fee transparency -->
+  <section class="block">
+    <h2 class="sec">A taxa de liberação, explicada</h2>
+    <p class="sec-lead">Sem surpresa: ela aparece na simulação, na proposta e no contrato, sempre com o mesmo valor.</p>
+    <div class="fee-card">
+      <div>
+        <div class="fee-amounts">
+          <div class="fee-box"><div class="v">R$ 10</div><p>Para empréstimos de até R$ 1.000</p></div>
+          <div class="fee-box"><div class="v">R$ 20</div><p>Para empréstimos acima de R$ 1.000</p></div>
+        </div>
+        <div class="warn" style="margin-top:16px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <span><b>Proteja-se:</b> nunca pague taxa para número pessoal ou sem contrato e recibo com o CNPJ da empresa. Se alguém pedir pagamento antes da proposta formal, não pague e fale com a empresa pelos canais oficiais.</span>
+        </div>
+      </div>
+      <ul class="checks">
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Valor único e fechado:</b> R$ 10 ou R$ 20, conforme o valor do empréstimo. Não é mensalidade.</span></li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Só depois da aprovação:</b> a taxa é cobrada após a análise aprovada e o contrato assinado — nunca para “entrar na fila”.</span></li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Com recibo:</b> todo pagamento gera recibo com nome e CNPJ da empresa, valor e número do contrato.</span></li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Condições em contrato:</b> prazo de liberação e regras de devolução da taxa, caso o crédito não seja liberado, ficam escritos antes do pagamento.</span></li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Entra no custo total:</b> a simulação soma a taxa às parcelas para você saber quanto o empréstimo custa de verdade.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block">
+    <h2 class="sec">Perguntas frequentes</h2>
+    <p class="sec-lead">O que todo mundo pergunta antes de pedir.</p>
+    <div class="faq">
+      <details>
+        <summary>O crédito é garantido depois que eu envio?</summary>
+        <p>Não. Enviar a solicitação inicia uma análise. A empresa pode aprovar o valor pedido, aprovar um valor menor ou não aprovar. Qualquer promessa de “crédito garantido” deve ser tratada com desconfiança.</p>
+      </details>
+      <details>
+        <summary>Quando eu pago a taxa de liberação?</summary>
+        <p>Somente depois da análise aprovada e com o contrato assinado. A taxa é de R$ 10 (empréstimos até R$ 1.000) ou R$ 20 (acima de R$ 1.000), paga uma única vez, com recibo da empresa.</p>
+      </details>
+      <details>
+        <summary>E se o crédito não for liberado depois da taxa paga?</summary>
+        <p>As condições de devolução ficam previstas no contrato que você assina antes de pagar, junto com o prazo de liberação. Leia essa parte com atenção e guarde o contrato e o recibo.</p>
+      </details>
+      <details>
+        <summary>Preciso informar CPF ou dados bancários aqui?</summary>
+        <p>Não nesta página. Aqui vão só nome e WhatsApp. Se a análise avançar, a empresa solicita os documentos pelos canais oficiais dela. Nunca informe senha de banco ou código recebido por SMS a ninguém.</p>
+      </details>
+      <details>
+        <summary>Os valores da simulação são os finais?</summary>
+        <p>A simulação usa uma taxa de juros de exemplo para você ter uma referência do custo total. Valor aprovado, juros, parcelas e vencimentos finais são os da proposta formal e do contrato.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">VL</div>
+        <div><span data-company>VL Empréstimos</span><small>Empréstimo pessoal</small></div>
+      </div>
+      <p style="margin-top:16px"><span class="company" data-company-full>VL Empréstimos LTDA</span> · CNPJ <span data-cnpj>00.000.000/0001-00</span> <span style="opacity:.75">(dados de exemplo)</span></p>
+      <p style="margin-top:10px">Esta é uma página de demonstração. A simulação não constitui proposta de crédito: valores, juros e prazos são exemplos e a concessão depende de análise e da assinatura de contrato. Antes de qualquer pagamento, confira nome e CNPJ da empresa no contrato e no recibo.</p>
+    </div>
+
+    <details class="demo">
+      <summary>Editar dados da empresa (exemplo)</summary>
+      <p>Troque pelos dados reais da empresa para mostrar ao cliente. As alterações valem só nesta tela, para apresentação.</p>
+      <div class="demo-fields">
+        <label>Nome da empresa<input id="cfgCompany" type="text" value="VL Empréstimos"></label>
+        <label>Razão social<input id="cfgCompanyFull" type="text" value="VL Empréstimos LTDA"></label>
+        <label>CNPJ<input id="cfgCnpj" type="text" value="00.000.000/0001-00"></label>
+        <label>WhatsApp que recebe os pedidos<input id="cfgWhatsapp" type="tel" value="(00) 90000-0000"></label>
+        <label>Juros da simulação (% ao mês)<input id="cfgRate" type="text" inputmode="decimal" value="4,99"></label>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var state = { amount: 2000, months: 12, rate: 0.0499 };
+  var MIN = 300, MAX = 10000;
+  var TERMS = [3,6,9,12,18,24];
+  var QUICK = [500,1000,2000,3000,5000];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var range = $("amountRange"), amountInput = $("amountInput");
+
+  function fmt(v){
+    return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  }
+  function feeFor(amount){ return amount <= 1000 ? 10 : 20; }
+
+  function calc(){
+    var r = state.rate, n = state.months, p = state.amount;
+    var installment = r > 0 ? p * r / (1 - Math.pow(1 + r, -n)) : p / n;
+    var totalInstallments = installment * n;
+    var fee = feeFor(p);
+    return {
+      installment: installment,
+      totalInstallments: totalInstallments,
+      interest: totalInstallments - p,
+      fee: fee,
+      total: totalInstallments + fee
+    };
+  }
+
+  function render(){
+    var c = calc();
+    $("installmentValue").textContent = fmt(c.installment);
+    $("installmentCount").textContent = "× " + state.months + (state.months === 1 ? " mês" : " meses");
+    $("sumAmount").textContent = fmt(state.amount);
+    $("sumInstallments").textContent = fmt(c.totalInstallments);
+    $("sumInterest").textContent = fmt(c.interest);
+    $("sumFee").textContent = fmt(c.fee);
+    $("sumTotal").textContent = fmt(c.total);
+    $("feeNote").textContent = "A taxa de liberação de " + fmt(c.fee) + " é única, não está dentro das parcelas e só é cobrada após a aprovação, com contrato assinado e recibo emitido.";
+    $("consentText").textContent = "Entendi que a aprovação depende de análise, que esta simulação não é uma promessa de crédito e que existe uma taxa de liberação de " + fmt(c.fee) + ", cobrada somente após a aprovação, com contrato e recibo.";
+
+    // sync controls
+    range.value = state.amount;
+    if (document.activeElement !== amountInput) {
+      amountInput.value = state.amount.toLocaleString("pt-BR");
+    }
+    var chips = $("amountChips").children;
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute("aria-pressed", String(Number(chips[i].dataset.value) === state.amount));
+    }
+    var terms = $("termOptions").children;
+    for (var j = 0; j < terms.length; j++) {
+      var m = Number(terms[j].dataset.months);
+      terms[j].setAttribute("aria-pressed", String(m === state.months));
+      var r = state.rate;
+      var inst = r > 0 ? state.amount * r / (1 - Math.pow(1 + r, -m)) : state.amount / m;
+      terms[j].querySelector("small").textContent = fmt(inst) + "/mês";
+    }
+  }
+
+  // Build quick chips
+  QUICK.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.value = v;
+    b.textContent = fmt(v).replace(",00","");
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ state.amount = v; render(); });
+    $("amountChips").appendChild(b);
+  });
+
+  // Build term options
+  TERMS.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "term"; b.dataset.months = m;
+    b.innerHTML = m + "x<small></small>";
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ state.months = m; render(); });
+    $("termOptions").appendChild(b);
+  });
+
+  range.addEventListener("input", function(){
+    state.amount = Number(range.value);
+    render();
+  });
+  amountInput.addEventListener("input", function(){
+    var digits = amountInput.value.replace(/\D/g,"");
+    if (!digits) return;
+    var v = Math.min(MAX, Math.max(0, Number(digits)));
+    state.amount = v;
+    render();
+  });
+  amountInput.addEventListener("blur", function(){
+    state.amount = Math.min(MAX, Math.max(MIN, state.amount || MIN));
+    render();
+  });
+
+  // Phone mask
+  var phone = $("clientPhone");
+  phone.addEventListener("input", function(){
+    var d = phone.value.replace(/\D/g,"").slice(0,11);
+    var out = d;
+    if (d.length > 2) out = "(" + d.slice(0,2) + ") " + d.slice(2);
+    if (d.length > 7) out = "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7);
+    phone.value = out;
+  });
+
+  function setInvalid(fieldId, bad){
+    $(fieldId).classList.toggle("invalid", bad);
+    return !bad;
+  }
+
+  $("requestForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("clientName").value.trim();
+    var digits = phone.value.replace(/\D/g,"");
+    var ok = true;
+    ok = setInvalid("fieldName", name.length < 3) && ok;
+    ok = setInvalid("fieldPhone", digits.length < 10) && ok;
+    var consentOk = $("consent").checked;
+    $("consentBox").classList.toggle("invalid", !consentOk);
+    ok = consentOk && ok;
+    if (!ok) {
+      var firstBad = document.querySelector(".field.invalid input, .consent.invalid input");
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    var c = calc();
+    var company = $("cfgCompany").value.trim() || "VL Empréstimos";
+    var purpose = $("purpose").value;
+    var lines = [
+      "Olá, " + company + "! Quero solicitar um empréstimo pessoal.",
+      "",
+      "Nome: " + name,
+      "Meu WhatsApp: " + phone.value
+    ];
+    if (purpose) lines.push("Finalidade: " + purpose);
+    lines.push(
+      "",
+      "Simulação que fiz no site:",
+      "• Valor solicitado: " + fmt(state.amount),
+      "• Parcelas: " + state.months + "x de " + fmt(c.installment),
+      "• Total das parcelas: " + fmt(c.totalInstallments),
+      "• Taxa de liberação (após aprovação, com contrato e recibo): " + fmt(c.fee),
+      "• Custo total estimado: " + fmt(c.total),
+      "",
+      "Entendo que a aprovação depende de análise. Aguardo o retorno. Obrigado!"
+    );
+
+    var dest = $("cfgWhatsapp").value.replace(/\D/g,"");
+    if (dest.length <= 11) dest = "55" + dest;
+    var url = "https://wa.me/" + dest + "?text=" + encodeURIComponent(lines.join("\n"));
+    window.open(url, "_blank", "noopener");
+
+    $("sentText").textContent = name.split(" ")[0] + ", confira a mensagem no WhatsApp e toque em enviar. A equipe retorna com o resultado da análise e, se aprovado, a proposta formal com contrato — a taxa de " + fmt(c.fee) + " só é cobrada depois disso, com recibo.";
+    $("sentBox").classList.add("show");
+  });
+
+  ["clientName","clientPhone"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      $(id).closest(".field").classList.remove("invalid");
+    });
+  });
+  $("consent").addEventListener("change", function(){
+    $("consentBox").classList.remove("invalid");
+  });
+
+  // Demo customization
+  function bindCfg(inputId, fn){
+    $(inputId).addEventListener("input", function(){ fn($(inputId).value); });
+  }
+  bindCfg("cfgCompany", function(v){
+    document.querySelectorAll("[data-company]").forEach(function(el){ el.textContent = v || "VL Empréstimos"; });
+    document.title = (v || "VL Empréstimos") + " — Pedir empréstimo";
+  });
+  bindCfg("cfgCompanyFull", function(v){
+    document.querySelectorAll("[data-company-full]").forEach(function(el){ el.textContent = v; });
+  });
+  bindCfg("cfgCnpj", function(v){
+    document.querySelectorAll("[data-cnpj]").forEach(function(el){ el.textContent = v; });
+  });
+  bindCfg("cfgRate", function(v){
+    var parsed = parseFloat(String(v).replace(",","."));
+    if (!isNaN(parsed) && parsed >= 0 && parsed <= 30) {
+      state.rate = parsed / 100;
+      $("rateLabel").textContent = parsed.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "% ao mês";
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
